@@ -371,7 +371,7 @@ function vBilan(){
   h+='<div class="hero-row"><div><small>Lajan ki antre</small><b>'+fmt(ca)+'</b></div><div><small>Depans</small><b>'+fmt(dep)+'</b></div></div>';
   h+=spark(s6)+'<div class="cap">Lajan ki antre, 6 dènye mwa</div></div>';
   h+='<div class="tiles" style="margin-top:10px"><div class="tile"><small>Pwodwi ki pi vann</small><b style="font-size:18px">'+(topId&&prod(topId)?esc(prod(topId).name)+' ('+units[topId]+')':'—')+'</b></div>';
-  h+='<div class="tile"><small>To rachte</small><b>'+rate+' %</b><small>'+rep+' sou '+kl.length+' kliyan</small></div></div>';
+  h+='<div class="tile"><small>To rachte</small><b>'+rate+' %</b><small>'+T(rep+' sou '+kl.length+' kliyan',rep+' sur '+FP(kl.length,'client'))+'</small></div></div>';
   h+='<div class="bar" style="margin-top:12px"><button class="btn primary" data-act="goKwa">Gade kwasans biznis la →</button></div>';
 
   h+='<h3>Pou ou gade</h3>';
@@ -381,10 +381,10 @@ function vBilan(){
   var pend=S.orders.filter(function(o){return !o.delivered});
   if(pend.length){
     var z={};pend.forEach(function(o){var k=o.zone||'San zòn';z[k]=(z[k]||0)+1});
-    al+='<div class="alert"><b>'+pend.length+' livrezon an atant</b> <button class="btn sm" data-act="goLiv" style="margin-left:8px">Wè kat la</button><div class="chips" style="margin-top:6px">'+Object.keys(z).map(function(k){return '<span class="pill warn">'+esc(k)+' · '+z[k]+'</span>'}).join('')+'</div></div>';
+    al+='<div class="alert"><b>'+T(pend.length+' livrezon an atant',FP(pend.length,'livraison')+' en attente')+'</b> <button class="btn sm" data-act="goLiv" style="margin-left:8px">Wè kat la</button><div class="chips" style="margin-top:6px">'+Object.keys(z).map(function(k){return '<span class="pill warn">'+esc(k)+' · '+z[k]+'</span>'}).join('')+'</div></div>';
   }
   var unpaid=S.orders.filter(function(o){return !o.paid});
-  if(unpaid.length)al+='<div class="alert">'+unpaid.length+' kòmand poko peye, ansanm '+fmt(sum(unpaid,function(o){return o.total}))+'.</div>';
+  if(unpaid.length)al+='<div class="alert">'+T(unpaid.length+' kòmand poko peye, ansanm ',FP(unpaid.length,'commande')+(unpaid.length>1?' non payées':' non payée')+', au total ')+fmt(sum(unpaid,function(o){return o.total}))+'.</div>';
   var relance=S.orders.filter(function(o){return o.delivered&&!o.followed&&daysSince(o.date)>=15&&daysSince(o.date)<=60});
   if(relance.length){
     al+='<div class="alert"><b>Relanse kliyan (15 a 21 jou apre)</b>';
@@ -537,7 +537,7 @@ function vKwa(){
   h+='<div class="tiles">';
   h+='<div class="tile"><small>Pwodwi ki fè pi plis kòb'+tag+'</small>'+(sorted.length?'<b style="font-size:19px">'+esc(sorted[0])+'</b><small>'+Math.round(totRev[sorted[0]]/Math.max(1,allRev)*100)+' % nan lajan an · '+fmt(totRev[sorted[0]])+'</small>':'<b>—</b><small>Pa gen vant peye ankò</small>')+'</div>';
   h+='<div class="tile"><small>Pwodwi ki grandi pi vit'+tag+'</small>'+(fast?'<b style="font-size:19px">'+esc(fast)+'</b><small>'+pctf(fastG*100)+' (dènye vs premye mwatye)</small>':'<b>—</b><small>Bezwen plis mwa</small>')+'</div>';
-  h+='<div class="tile"><small>Pi bon mwa'+(sel==='all'?'':' · '+esc(sel))+'</small>'+(ser[best]>0?'<b style="font-size:20px">'+esc(mfull(st[best].m))+'</b><small>'+fmt(ser[best])+' lajan antre</small>':'<b>—</b><small>Poko gen lajan antre</small>')+'</div>';
+  h+='<div class="tile"><small>Pi bon mwa'+(sel==='all'?'':' · '+esc(sel))+'</small>'+(ser[best]>0?'<b style="font-size:20px">'+esc(mfull(st[best].m))+'</b><small>'+T(fmt(ser[best])+' lajan antre',fmt(ser[best])+' encaissés')+'</small>':'<b>—</b><small>Poko gen lajan antre</small>')+'</div>';
   h+='<div class="tile"><small>Maj net sou '+nn+' mwa</small><b>'+Math.round(mg)+' %</b><small>Benefis '+fmt(totNet)+'</small></div>';
   h+='<div class="tile"><small>Pwojeksyon pwochen mwa'+tag+'</small><b>'+fmt(proj)+'</b><small>Estimasyon ki baze sou dènye mwa yo</small></div>';
   h+='<div class="tile"><small>Objektif mwa sa a</small>'+(goal>0?'<b>'+Math.min(100,Math.round(curCa/goal*100))+' %</b><div class="meter"><i style="width:'+Math.min(100,curCa/goal*100)+'%"></i></div><small>'+fmt(curCa)+' sou '+fmt(goal)+'</small>':'<small style="margin-top:4px">Mete yon objektif lajan antre pou mwa a.</small>')+'<label style="margin-top:6px">Objektif (G)<input type="number" inputmode="decimal" id="goalIn" value="'+(goal||'')+'" placeholder="egz. 80000"></label></div></div>';
@@ -594,12 +594,12 @@ function vAkey(){
   h+='<div class="bar" style="margin-top:12px"><button class="btn primary" data-act="newOrder">+ Nouvo kòmand</button><button class="btn" data-act="tab" data-v="mes">Mesaj</button><button class="btn" data-act="goLive">Live</button><button class="btn" data-act="goLiv">Livrezon</button><button class="btn" data-act="tab" data-v="pub">Piblisite</button><button class="btn" data-act="tab" data-v="bilan">Bilan</button><button class="btn" data-act="tab" data-v="kwa">Kwasans</button><button class="btn" data-act="tab" data-v="evo">Evolisyon</button></div>';
   var f=ui.gf,list=PH.filter(function(p){return f==='all'||p.kind===f}).sort(function(a,b){return a.date<b.date?1:-1});
   var cl={};PH.forEach(function(p){cl[p.client.toLowerCase()]=1});
-  h+='<h3>Rezilta kliyan yo</h3><p class="muted" style="margin:-4px 0 10px">Mete foto cheve kliyan yo avan ak apre pou w wè rezilta pwodwi yo. '+(PH.length?PH.length+' foto · '+Object.keys(cl).length+' kliyan.':'')+'</p>';
+  h+='<h3>Rezilta kliyan yo</h3><p class="muted" style="margin:-4px 0 10px">Mete foto cheve kliyan yo avan ak apre pou w wè rezilta pwodwi yo. '+(PH.length?T(PH.length+' foto · '+Object.keys(cl).length+' kliyan.',FP(PH.length,'photo')+' · '+FP(Object.keys(cl).length,'client')+'.'):'')+'</p>';
   h+='<div class="bar"><button class="btn primary" data-act="newPhoto">+ Ajoute foto</button><div class="seg" role="group" aria-label="Filtre">'+[['all','Tout'],['avan','Avan'],['apre','Apre']].map(function(x){return '<button data-act="gfilter" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
   if(phWarn)h+='<div class="alert bad">'+esc(phWarn)+'</div>';
   if(!list.length)h+='<div class="empty">Pa gen foto ankò. Peze "+ Ajoute foto" pou kòmanse.</div>';
   else h+='<div class="gal">'+list.map(function(p){
-    return '<div class="gcard"><button class="gimgbtn" data-act="viewPhoto" data-id="'+p.id+'" aria-label="Gwosi foto '+esc(p.client)+'"><img src="'+p.img+'" alt="Cheve '+esc(p.client)+'" loading="lazy"></button><span class="pill kind '+p.kind+'">'+(p.kind==='apre'?'Apre':p.kind==='evo'?'Evolisyon':'Avan')+'</span><div class="gmeta"><b>'+esc(p.client)+'</b><small>'+(p.prod?esc(p.prod)+' · ':'')+fdate(p.date)+'</small>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<button class="btn sm danger" style="margin-top:6px" data-act="delPhoto" data-id="'+p.id+'">Efase</button></div></div>';
+    return '<div class="gcard"><button class="gimgbtn" data-act="viewPhoto" data-id="'+p.id+'" aria-label="'+T('Gwosi foto ','Agrandir la photo ')+esc(p.client)+'"><img src="'+p.img+'" alt="Cheve '+esc(p.client)+'" loading="lazy"></button><span class="pill kind '+p.kind+'">'+(p.kind==='apre'?'Apre':p.kind==='evo'?'Evolisyon':'Avan')+'</span><div class="gmeta"><b>'+esc(p.client)+'</b><small>'+(p.prod?esc(p.prod)+' · ':'')+fdate(p.date)+'</small>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<button class="btn sm danger" style="margin-top:6px" data-act="delPhoto" data-id="'+p.id+'">Efase</button></div></div>';
   }).join('')+'</div>';
   return h;
 }
@@ -720,16 +720,15 @@ function countdown(l){
   var m=Math.round((whenOf(l)-Date.now())/60000);
   if(m<-120)return 'Pase';
   if(m<=0)return 'Kounye a';
-  if(m<60)return 'nan '+m+' min';
-  if(m<1440)return 'nan '+Math.round(m/60)+' è';
-  return 'nan '+Math.round(m/1440)+' jou';
+  if(m<60)return T('nan '+m+' min','dans '+m+' min');
+  if(m<1440)return T('nan '+Math.round(m/60)+' è','dans '+Math.round(m/60)+' h');
+  var dj=Math.round(m/1440);return T('nan '+dj+' jou','dans '+dj+(dj>1?' jours':' jour'));
 }
 function vLive(){
   var up=S.lives.filter(function(l){return l.status!=='fini'}).sort(function(a,b){return whenOf(a)-whenOf(b)});
   var dn=S.lives.filter(function(l){return l.status==='fini'}).sort(function(a,b){return whenOf(b)-whenOf(a)}).slice(0,10);
-  var h='<p class="muted">Video a louvri nan Jitsi, Zoom oswa Google Meet, pa andedan app la. App la kreye lyen an, ou anonse l bay kliyan yo (bouton Anonse bay kliyan) epi li kenbe pwogram nan.</p>';
+  var h='<p class="muted">Jitsi louvri andedan app la. Zoom ak Google Meet louvri nan yon lòt app. App la kreye lyen an, ou anonse l bay kliyan yo (bouton Anonse bay kliyan) epi li kenbe pwogram nan.</p>';
   h+='<div class="bar"><button class="btn primary" data-act="liveNow">Kòmanse yon live kounye a</button><button class="btn" data-act="newLive">+ Planifye yon live</button></div>';
-  h+='<div class="bar"><div class="seg" role="group" aria-label="Lang envitasyon"><button data-act="lang" data-v="ht" aria-pressed="'+(ui.lang==='ht')+'">'+flagSvg('ht')+'Envitasyon Kreyòl</button><button data-act="lang" data-v="fr" aria-pressed="'+(ui.lang==='fr')+'">'+flagSvg('fr')+'Français</button></div></div>';
   h+='<h3>Pwochen live yo</h3>';
   if(!up.length)h+='<div class="empty">Pa gen live planifye. Peze "+ Planifye yon live".</div>';
   up.forEach(function(l){h+=liveCard(l,false)});
@@ -1425,7 +1424,7 @@ function avAnswer(q){
   if(hasW(t,['livrezon','atant','kòmand','komand','livre','livraison','attente','commande'])){
     var pd=S.orders.filter(function(o){return !o.delivered});
     if(!pd.length)return 'Pa gen livrezon an atant. Tout kòmand yo livre.';
-    return pd.length+' livrezon an atant:<br>'+pd.slice(0,8).map(function(o){return '• '+esc(o.client)+(o.zone?' ('+esc(o.zone)+')':'')+' – '+esc(orderSummary(o))}).join('<br>')+(pd.length>8?'<br>…':'');
+    return T(pd.length+' livrezon an atant:',FP(pd.length,'livraison')+' en attente :')+'<br>'+pd.slice(0,8).map(function(o){return '• '+esc(o.client)+(o.zone?' ('+esc(o.zone)+')':'')+' – '+esc(orderSummary(o))}).join('<br>')+(pd.length>8?'<br>…':'');
   }
   if(hasW(t,['kliyan','pi bon kliyan','achte plis','client','meilleur'])){
     var m={};S.orders.forEach(function(o){var k=o.client;m[k]=(m[k]||0)+num(o.total)});
@@ -1590,11 +1589,11 @@ function vEvo(){
   h+='<div class="bar"><button class="btn primary" data-act="evoAdd">+ Resevwa foto</button></div>'+resListHtml();
   if(phWarn)h+='<div class="alert bad">'+esc(phWarn)+'</div>';
   if(!gs.length){h+='<div class="empty">Poko gen foto evolisyon. Mande kliyan yo voye foto cheve yo nan Chat la, epi mete yo isit la.</div>';return h}
-  h+='<p class="muted">'+tot+' foto · '+gs.length+' kliyan</p>';
+  h+='<p class="muted">'+T(tot+' foto · '+gs.length+' kliyan',FP(tot,'photo')+' · '+FP(gs.length,'client'))+'</p>';
   gs.forEach(function(g,gi){
     var n=g.list.length,first=g.list[0],last=g.list[n-1],span=dayDiff(first.date,last.date),ph=phoneOfName(g.name);
-    h+='<div class="card evo"><div class="row"><div class="grow"><b>'+esc(g.name)+'</b><div class="muted">'+n+' foto · depi '+fdate(first.date)+'</div></div>'+(n>1?'<span class="pill good">'+(span>=14?Math.round(span/7)+' semèn':span+' jou')+'</span>':'<span class="pill warn">1 foto</span>')+'</div>';
-    h+='<div class="evstrip">'+g.list.map(function(p){return '<button class="evth" data-act="viewPhoto" data-id="'+p.id+'" aria-label="Gwosi foto"><img src="'+p.img+'" alt="" loading="lazy"><span>'+esc(evoLabel(g,p))+'</span></button>'}).join('')+'</div>';
+    h+='<div class="card evo"><div class="row"><div class="grow"><b>'+esc(g.name)+'</b><div class="muted">'+T(n+' foto · depi '+fdate(first.date),FP(n,'photo')+' · depuis '+fdate(first.date))+'</div></div>'+(n>1?'<span class="pill good">'+(span>=14?T(Math.round(span/7)+' semèn',FP(Math.round(span/7),'semaine')):T(span+' jou',FP(span,'jour')))+'</span>':'<span class="pill warn">'+T('1 foto','1 photo')+'</span>')+'</div>';
+    h+='<div class="evstrip">'+g.list.map(function(p){return '<button class="evth" data-act="viewPhoto" data-id="'+p.id+'" aria-label="'+T('Gwosi foto','Agrandir la photo')+'"><img src="'+p.img+'" alt="" loading="lazy"><span>'+esc(evoLabel(g,p))+'</span></button>'}).join('')+'</div>';
     if(n>1)h+='<div class="cmp" style="--p:50%"><img src="'+last.img+'" alt=""><img class="cmpb" src="'+first.img+'" alt=""><span class="cmpl l">'+esc(evoLabel(g,first))+'</span><span class="cmpl r">'+esc(evoLabel(g,last))+'</span><input type="range" class="cmpr" min="0" max="100" value="50" aria-label="Konpare avan ak apre"></div>';
     h+='<div class="bar" style="margin:10px 0 0"><button class="btn sm" data-act="evoAdd" data-n="'+esc(g.name)+'">+ Foto</button>'+(n>1?'<button class="btn sm primary" data-act="pubFromEvo" data-k="'+esc(g.key)+'">Fè piblisite</button><button class="btn sm" data-act="resPub" data-k="'+esc(g.key)+'">'+T('Pibliye pou kliyan yo','Publier pour les clients')+'</button>':'')+'<button class="btn sm danger" data-act="evoDel" data-k="'+esc(g.key)+'">Efase</button></div></div>';
   });
@@ -1820,7 +1819,7 @@ function vPub(){
   if(AD.snd==='file')h+='<label>Fichye son (mp3, m4a, wav)<input type="file" id="adSnd" accept="audio/*"></label>'+(AD.sndBuf?'<div class="muted" style="margin-bottom:8px">✓ '+esc(AD.sndName)+'</div>':'');
   h+='<div class="bar" style="margin:6px 0 0"><button type="button" class="btn'+(AD.recording?' primary':'')+'" data-act="adRec">'+(AD.recording?'■ Sispann anrejistre':'🎙 Anrejistre vwa mwen')+'</button>'+(AD.voice?'<button type="button" class="btn" data-act="adVoicePlay">▶ Tande</button><button type="button" class="btn" data-act="adVoiceDel">Retire</button>':'')+'</div>';
   if(AD.voice)h+='<div class="muted" style="margin-top:6px">✓ Vwa anrejistre ('+AD.voiceSec+' s). Li ap jwe ansanm ak mizik la.</div>';
-  h+='<div class="muted" style="margin-top:6px;font-size:12px">Mikwo a mache nan app ki enstale a (zip la) oswa nan navigatè a. Son videyo ou chwazi yo pa enkli: sèlman mizik la ak vwa ou.</div></div>';
+  h+='<div class="muted" style="margin-top:6px;font-size:12px">Mikwo a mache nan app ki enstale a oswa nan navigatè a. Son videyo ou chwazi yo pa enkli: sèlman mizik la ak vwa ou.</div></div>';
   h+='<div class="bar"><button class="btn primary" data-act="adImg">Fè foto a</button><button class="btn primary" data-act="adVideo">Fè videyo ('+AD.dur+' s)</button></div>';
   h+='<div id="adOut"></div><div id="adList">'+adListHtml()+'</div>';
   h+='<h3>Tèks pou piblikasyon an</h3><textarea id="adCap" readonly rows="6"></textarea><div class="bar" style="margin-top:8px"><button class="btn" data-act="adCopy">Kopye tèks la</button></div>';
@@ -1862,7 +1861,7 @@ function adMixLoad(files){
 var recMr=null,recT0=0,recStream=null;
 function A_adRec(){
   if(AD.recording){try{recMr.stop()}catch(e){}return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert2('Navigatè sa a pa kite w anrejistre vwa. Ouvri app la ki enstale a (zip la) oswa Chrome.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert2('Navigatè sa a pa kite w anrejistre vwa. Louvri app la ki enstale a oswa Chrome.');return}
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
     recStream=st;var ch=[];
     try{recMr=new MediaRecorder(st)}catch(e){alert2('Pa ka kòmanse anrejistreman an.');return}
@@ -2110,7 +2109,7 @@ function vLiv(){
   h+=rtCard();
   GL.stops=stops;
   h+=locSection(pend);
-  h+='<div class="ccard"><h4>Glòb tè a</h4><p>Trennen glòb la ak dwèt ou pou vire l. Pense ak de dwèt oswa itilize + ak − pou zoom. Kontou peyi yo senplifye.</p><canvas id="globe" class="globe" tabindex="0" role="img" aria-label="Glòb tè 3D ou ka vire. Flèch yo vire l, + ak − fè zoom."></canvas><div class="bar" style="margin:10px 0 6px"><button class="btn sm" data-act="gAyiti">Ayiti</button><button class="btn sm primary" data-act="openHaiti">Kat Ayiti</button><button class="btn sm" data-act="gStops">Livrezon yo</button><button class="btn sm" data-act="gMe">Mwen</button><button class="btn sm" data-act="gIn" aria-label="Zoom antre">+</button><button class="btn sm" data-act="gOut" aria-label="Zoom soti">−</button><button class="btn sm" data-act="gAuto" aria-pressed="'+GL.auto+'">'+(GL.auto?'Sispann vire':'Vire poukont li')+'</button></div><div id="gInfo" class="muted" style="min-height:22px">Peze sou Ayiti pou louvri kat li. Peze yon nimewo pou wè kliyan an.</div></div>';
+  h+='<div class="ccard"><h4>Glòb tè a</h4><p>Trennen glòb la ak dwèt ou pou vire l. Peze ak de dwèt oswa itilize + ak − pou zoom. Kontou peyi yo senplifye.</p><canvas id="globe" class="globe" tabindex="0" role="img" aria-label="Glòb tè 3D ou ka vire. Flèch yo vire l, + ak − fè zoom."></canvas><div class="bar" style="margin:10px 0 6px"><button class="btn sm" data-act="gAyiti">Ayiti</button><button class="btn sm primary" data-act="openHaiti">Kat Ayiti</button><button class="btn sm" data-act="gStops">Livrezon yo</button><button class="btn sm" data-act="gMe">Mwen</button><button class="btn sm" data-act="gIn" aria-label="Zoom antre">+</button><button class="btn sm" data-act="gOut" aria-label="Zoom soti">−</button><button class="btn sm" data-act="gAuto" aria-pressed="'+GL.auto+'">'+(GL.auto?'Sispann vire':'Vire poukont li')+'</button></div><div id="gInfo" class="muted" style="min-height:22px">Peze sou Ayiti pou louvri kat li. Peze yon nimewo pou wè kliyan an.</div></div>';
   h+='<details class="ccard"><summary>Kat plat senplifye</summary><p>Pozisyon relatif livrezon yo, san fon kat. Liy lan swiv òd livrezon an.</p>'+mapSvg(stops)+'</details>';
   h+='<h3>Livrezon an atant ('+pend.length+')</h3>';
   if(!pend.length)h+='<div class="empty">Pa gen livrezon an atant.</div>';
@@ -2118,7 +2117,7 @@ function vLiv(){
     var o=s.o,nl=navLinks(o),d=(ui.me&&hasGeo(o))?distKm(ui.me,o):null;
     var key=clientKey(o);
     h+='<div class="card"><div class="row"><div class="grow"><b>'+s.n+'. '+esc(o.client)+'</b><div class="muted">'+esc(o.zone||'San zòn')+(o.phone?' · '+esc(o.phone):'')+'</div></div><div class="chips">'+(d!=null?'<span class="pill good">'+d.toFixed(1)+' km</span>':'')+(nl?'':'<span class="pill warn">Pa gen kote</span>')+'</div></div>';
-    h+='<div class="muted" style="margin:6px 0">'+esc(orderSummary(o))+' · '+fmt(o.total)+(o.paid?'':' (pa peye)')+(o.addr&&!o.mlink?' · '+esc(o.addr):'')+'</div>';
+    h+='<div class="muted" style="margin:6px 0">'+esc(orderSummary(o))+' · '+fmt(o.total)+(o.paid?'':T(' (pa peye)',' (impayé)'))+(o.addr&&!o.mlink?' · '+esc(o.addr):'')+'</div>';
     h+='<div class="bar" style="margin:0">'+(nl?'<a class="btn sm primary" href="'+esc(nl.g)+'">Navige</a>'+(nl.w?'<a class="btn sm" href="'+esc(nl.w)+'">Waze</a>':''):'')+'<button class="btn sm" data-act="editLoc" data-id="'+o.id+'">Kote</button>';
     h+='<button class="btn sm" data-act="toggleDeliv" data-id="'+o.id+'">Livre ✓</button></div></div>';
   });
@@ -2174,7 +2173,7 @@ function vPri(){
     h+='<div class="card"><div class="row"><div class="grow"><b>'+esc(p.name)+'</b></div><button class="btn sm" data-act="editProd" data-id="'+p.id+'">Modifye</button></div>';
     h+='<div class="tiles" style="margin-top:10px"><div class="tile"><small>Pri koutaj</small><b>'+fmt(c)+'</b></div><div class="tile"><small>Pri vant</small><b>'+fmt(p.price)+'</b></div>';
     h+='<div class="tile"><small>Benefis pa inite</small><b>'+fmt(p.price-c)+'</b></div><div class="tile"><small>Maj</small><b>'+(p.price>0?Math.round(m*100)+' %':'—')+'</b>'+(cls?'<span class="pill '+cls+'">'+(cls==='good'?'Bon':'Twò ba')+'</span>':'')+'</div></div>';
-    if(p.wholesale>0)h+='<p class="muted" style="margin-bottom:0">An gwo: '+fmt(p.wholesale)+' · maj '+Math.round(mw*100)+' %</p>';
+    if(p.wholesale>0)h+='<p class="muted" style="margin-bottom:0">'+T('An gwo: ','Gros : ')+fmt(p.wholesale)+' · '+T('maj ','marge ')+Math.round(mw*100)+' %</p>';
     h+='</div>';
   });
   return h;
@@ -2241,7 +2240,7 @@ function openSheet(title,body,onSubmit,okLabel){
 }
 function closeSheet(){document.getElementById('sheetHost').innerHTML=''}
 
-function lineRow(n,a){return '<div class="line"><input name="ln" placeholder="Non" value="'+esc(n)+'" aria-label="Non liy"><input name="la" type="number" inputmode="decimal" step="any" placeholder="G" value="'+esc(a)+'" aria-label="Montan"><button type="button" class="btn sm danger" data-act="rmLine" aria-label="Retire liy">✕</button></div>'}
+function lineRow(n,a){return '<div class="line"><input name="ln" placeholder="Non" value="'+esc(n)+'" aria-label="'+T('Non liy','Nom de la ligne')+'"><input name="la" type="number" inputmode="decimal" step="any" placeholder="G" value="'+esc(a)+'" aria-label="Montan"><button type="button" class="btn sm danger" data-act="rmLine" aria-label="'+T('Retire liy','Retirer la ligne')+'">✕</button></div>'}
 
 function prodForm(p){
   p=p||newProduct('');
@@ -2404,7 +2403,7 @@ document.addEventListener('change',function(e){
 document.addEventListener('input',function(e){if(e.target.id==='lnLink')updateLiveArea()});
 A.goLiv=function(){ui.tab='kom';ui.ktab='liv';render();window.scrollTo(0,0)};
 A.ktab=function(el){ui.ktab=el.dataset.v;render()};
-function geoFail(){alert2('Pa ka jwenn GPS la isit la. Enstale aplikasyon an sou telefòn ou (zip la, sou yon lyen https) epi pèmèt aksè a kote a.')}
+function geoFail(){alert2('Pa ka jwenn GPS la isit la. Louvri app la nan lyen https li a (oswa enstale l sou telefòn ou) epi pèmèt aksè a kote a.')}
 A.locate=function(){
   if(!navigator.geolocation){geoFail();return}
   try{navigator.geolocation.getCurrentPosition(function(p){ui.me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};render()},geoFail,{enableHighAccuracy:true,timeout:15000})}catch(e){geoFail()}
@@ -2552,6 +2551,7 @@ function clImg(file,cb,max,q){
   fr.readAsDataURL(file);
 }
 function clRefresh(){
+  if(CL.cmode&&CL.client&&CL.cmTab!=='chat'){cmSoft();return}
   if(!cloudTab()&&CL.client===false){ /* owner on other tab: just update tab badge */
     var tb=document.getElementById('tabs');if(tb&&!ui.chat)tabsDraw();return;
   }
@@ -2611,7 +2611,7 @@ function adsSub(){
 }
 function resSub(){
   if(CL.resOn||!CL.db)return;CL.resOn=true;
-  CL.db.collection('results').onSnapshot(function(sn){CL.res=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});if(ui.tab==='evo'||(CL.cmode&&CL.cmTab==='res'))render()},function(){});
+  CL.db.collection('results').onSnapshot(function(sn){CL.res=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});if(CL.cmode&&CL.cmTab==='res')resMarkSeen();if(ui.tab==='evo'||(CL.cmode&&CL.cmTab==='res'))render();else if(CL.cmode)cmSoft()},function(){});
 }
 function clSubs(){
   var db=CL.db;if(!db)return;
@@ -2647,7 +2647,6 @@ function clSeen(){
 }
 function shopItems(){return S.products.filter(function(p){return num(p.price)>0}).map(function(p){return {id:p.id,name:p.name,price:num(p.price),wholesale:num(p.wholesale),min:num(p.wholesale)>0?num(p.min):0}})}
 function shopPush(force){
-  return;
   if(!CL.owner||!CL.db)return;
   var it=shopItems(),h=JSON.stringify(it);
   if(!force&&h===CL.lastShop)return;
@@ -2781,6 +2780,7 @@ A.liveAnnNow=function(){if(LN.cur&&LN.cur.link){A_liveAnn({dataset:{id:'__cur'}}
 function A_shareCopy(){try{navigator.clipboard.writeText(shareUrl()).then(function(){alert2('Lyen an kopye.')},function(){alert2('Kopye lyen an:',shareUrl())})}catch(e){alert2('Kopye lyen an:',shareUrl())}}
 /* ----- owner side ----- */
 function T(h,f){return UL==='fr'?f:h}
+function FP(n,w){return n+' '+w+(n>1?'s':'')}
 function vCli(){
   var h='<h2>Kliyan yo nan app la</h2>';
   if(CL.open)return vCliChat();
@@ -2919,8 +2919,9 @@ A.bkUrl=A_bkUrl;A.bkShare=A_bkShare;A.bkExp=A_bkExp;
 
 /* ---------- Firebase Realtime Database (REST + SSE): chat realtime san Claude ---------- */
 var FB={cfg:null,sess:null,tok:'',exp:0};
-function fbLoadSess(){try{return JSON.parse(localStorage.getItem('vmpFbS')||'null')}catch(e){return null}}
-function fbSaveSess(s){try{localStorage.setItem('vmpFbS',JSON.stringify(s))}catch(e){}}
+function fbSessKey(){return CL.client?'vmpFbC':'vmpFbS'}
+function fbLoadSess(){try{return JSON.parse(localStorage.getItem(fbSessKey())||'null')}catch(e){return null}}
+function fbSaveSess(s){try{localStorage.setItem(fbSessKey(),JSON.stringify(s))}catch(e){}}
 function fbPost(url,body,form){
   return fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:(j.error&&j.error.message)||'error'};return j})});
 }
@@ -2959,6 +2960,8 @@ function fbTreeSet(tree,parts,val){
 }
 function fbListen(path,cb,err){
   var tree=null,es=null,dead=false,timer=null;
+  function reopen(){if(dead)return;if(es){try{es.close()}catch(e){}es=null}clearTimeout(timer);FB.tok='';open()}
+  FB.ls=FB.ls||[];FB.ls.push({r:reopen,d:function(){return dead}});
   function open(){
     if(dead)return;
     fbToken().then(function(t){
@@ -2980,6 +2983,14 @@ function fbListen(path,cb,err){
   open();
   return function(){dead=true;if(es)es.close();clearTimeout(timer)};
 }
+function fbWake(){
+  if(document.visibilityState==='hidden')return;
+  var now=Date.now();if(now-(FB.wk||0)<4000)return;FB.wk=now;
+  FB.ls=(FB.ls||[]).filter(function(x){return !x.d()});
+  FB.ls.forEach(function(x){try{x.r()}catch(e){}});
+  try{pubPoll()}catch(e){}
+}
+document.addEventListener('visibilitychange',fbWake);window.addEventListener('online',fbWake);window.addEventListener('focus',fbWake);
 function fbDbMake(){
   function snapOf(id,val){return {id:id,exists:val!==null&&val!==undefined,data:function(){return val==null?undefined:JSON.parse(JSON.stringify(val))},metadata:{fromCache:false}}}
   function doc(path){
@@ -3112,16 +3123,42 @@ function clientBoot(b){
   var sy=document.getElementById('sync');if(sy)sy.textContent='';
   if(c.fb&&c.fb.a&&c.fb.d){
     FB.cfg=c.fb;CL.client=true;
-    var go=function(){CL.db=fbDbMake();CL.id=FB.sess.uid;clSubs();cmSubsExtra();render()},ss=fbLoadSess();
+    var go=function(){CL.db=fbDbMake();CL.id=FB.sess.uid;clSubs();cmSubsExtra();resSub();pubPoll();render()},ss=fbLoadSess();
     if(ss&&ss.kind==='anon'&&ss.uid){FB.sess=ss;fbToken().then(go,function(){FB.sess=null;fbSign('anon').then(go,function(){})})}
     else fbSign('anon').then(go,function(){});
   }
   return true;
 }
-function cmPrice(i,q){var p=CL.cmode.it[i];return (p.w>0&&p.m>0&&q>=p.m)?p.w:p.p}
+function cmItems(){
+  var it=CL.catalog&&CL.catalog.items;
+  if(it&&it.length)return it.map(function(p){return {n:p.name,p:num(p.price),w:num(p.wholesale),m:num(p.min)}});
+  return CL.cmode.it||[];
+}
+function pubPoll(){
+  if(!CL.client||!CL.db)return;
+  CL.db.doc('shop/catalog').get().then(function(sn){
+    var v=sn.exists?sn.data():null,h=JSON.stringify(v);
+    CL.shopLoaded=true;
+    if(h===CL.catH)return;CL.catH=h;CL.catalog=v;
+    cmSoft();
+  }).catch(function(){});
+}
+setInterval(function(){if(document.visibilityState!=='hidden')pubPoll()},60000);
+function cmSoft(){
+  if(!CL.cmode)return;
+  var ae=document.activeElement;
+  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+  if(document.querySelector('#view video')||document.querySelector('.overlay'))return;
+  var y=window.scrollY;render();window.scrollTo(0,y);
+}
+function cmPrice(i,q){var p=cmItems()[i];return (p.w>0&&p.m>0&&q>=p.m)?p.w:p.p}
 function cmTotal(){var t=0;Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0)t+=q*cmPrice(+k,q)});return t}
+function vCmGate(){
+  return vCmHead()+'<div class="ccard" style="margin-top:14px"><h2 style="margin:0 0 6px">'+T('Kreye kont ou','Créez votre compte')+'</h2><p class="muted" style="margin:0 0 10px">'+T('Mete non ou ak telefòn ou yon sèl fwa. Apre sa ou gen aksè a tout app la: pwodwi, kòmand, chat, rezilta cheve ak livrezon. Ou pa bezwen konekte ankò.','Indiquez votre nom et votre téléphone une seule fois. Ensuite vous avez accès à toute l’app : produits, commandes, chat, résultats et livraison. Pas besoin de vous reconnecter.')+'</p><form id="profInline">'+profForm()+'<button class="btn primary" type="submit" style="margin-top:12px;width:100%">'+T('Kreye kont mwen','Créer mon compte')+'</button></form></div>';
+}
 function vClientOnly(){
   var t=CL.cmTab||'ord';
+  if(CL.cmode.fb&&CL.db&&CL.client&&CL.meLoaded&&!CL.me)return vCmGate();
   if(t==='ord')return vCmOrder();
   return vCmHead()+cmSeg()+(t==='chat'?vCChat():t==='trk'?vCmTrk():t==='ads'?vCmAds():t==='res'?vCmRes():vCmLive());
 }
@@ -3131,8 +3168,11 @@ function vCmOrder(){
   var h='<div class="welcome"><div><small>'+hi+', byenvini nan</small><h1>Ver-Ma <span>pouss</span></h1><p>Soin capillaire · La promesse d’une pousse visible !</p></div></div>'+cmSeg();
   h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(GREET)+'</div>';
   h+='<h2 style="margin:16px 0 8px">Pwodwi yo</h2>';
-  if(!c.it.length)h+='<div class="empty">Pwodwi yo ap vini talè.</div>';
-  c.it.forEach(function(p,i){
+  var IT=cmItems();
+  if(!CL.co.name&&CL.me&&CL.me.name)CL.co.name=CL.me.name;
+  if(!CL.co.phone&&CL.me&&CL.me.phone)CL.co.phone=CL.me.phone;
+  if(!IT.length)h+='<div class="empty">Pwodwi yo ap vini talè.</div>';
+  IT.forEach(function(p,i){
     var q=CL.cart[i]||0;
     h+='<div class="card" style="display:flex;gap:10px;align-items:center"><div class="grow"><b data-notr="1">'+esc(p.n)+'</b>'+(p.w>0?'<div class="muted" style="font-size:13px">An gwo: '+fmt(p.w)+(p.m?' (depi '+p.m+')':'')+'</div>':'')+'<div style="font-weight:700">'+fmt(p.p)+'</div></div><div style="display:flex;align-items:center;gap:6px"><button class="btn sm" data-act="cmQty" data-i="'+i+'" data-d="-1" aria-label="Mwens">−</button><b style="min-width:22px;text-align:center">'+q+'</b><button class="btn sm primary" data-act="cmQty" data-i="'+i+'" data-d="1" aria-label="Plis">+</button></div></div>';
   });
@@ -3150,7 +3190,7 @@ function cmSync(){
 }
 function A_cmSend(){
   cmSync();var c=CL.cmode,items=[];
-  Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0){var p=c.it[+k];items.push({n:p.n,q:q,p:cmPrice(+k,q)})}});
+  Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0){var p=cmItems()[+k];items.push({n:p.n,q:q,p:cmPrice(+k,q)})}});
   if(!items.length){alert2(T('Chwazi omwen yon pwodwi ak bouton + a.','Choisissez au moins un produit avec le bouton +.'));return}
   if(!CL.co.name.trim()||!CL.co.phone.trim()){alert2(T('Mete non ou ak telefòn ou.','Indiquez votre nom et votre téléphone.'));return}
   if(!CL.db||!CL.id){alert2(T('Koneksyon an poko pare. Eseye ankò nan yon ti moman.','La connexion n’est pas prête. Réessayez dans un instant.'));return}
@@ -3260,25 +3300,33 @@ function cmSeg(){
   var c=CL.cmode,t=CL.cmTab||'ord';
   if(!c.fb)return '';
   var b=function(k,l){return '<button data-act="cmTab" data-v="'+k+'" aria-pressed="'+(t===k)+'">'+l+'</button>'};
-  return '<div class="seg" role="group" aria-label="Seksyon" style="margin:12px 0">'+b('ord','Pwodwi')+b('ads','Nouvèl')+b('res','Rezilta')+b('chat','Chat')+b('trk','Livrezon')+b('live','Live')+'</div>';
+  var bd=function(n){return n?' <span style="background:#c0392b;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700">'+n+'</span>':''};
+  var rn=t==='res'?0:resNewN(),cn=(t!=='chat'&&CL.me&&CL.me.lastFrom==='o'&&(CL.me.lastTs||0)>(CL.me.seen||0))?1:0;
+  return '<div class="seg" role="group" aria-label="Seksyon" style="margin:12px 0">'+b('ord','Kòmande')+b('ads','Nouvèl')+b('res','Rezilta'+bd(rn))+b('chat','Chat'+bd(cn))+b('trk','Livrezon')+b('live','Live')+'</div>';
 }
-function A_cmTab(el){cmSync();CL.cmTab=el.dataset.v;if(CL.cmTab==='ads')adsSub();if(CL.cmTab==='res')resSub();render();window.scrollTo(0,0)}
+function liveSub(){
+  if(CL.liveOn||!CL.db)return;CL.liveOn=true;
+  CL.db.doc('live/current').onSnapshot(function(s){CL.liveCur=s.exists?s.data():null;if(CL.cmTab==='live')render()},function(){});
+}
+function resSeenGet(){try{return +localStorage.getItem('vmpResSeen')||0}catch(e){return 0}}
+function resNewN(){var t=resSeenGet();return (CL.res||[]).filter(function(r){return (r.ts||0)>t}).length}
+function resMarkSeen(){var m=0;(CL.res||[]).forEach(function(r){if((r.ts||0)>m)m=r.ts});try{localStorage.setItem('vmpResSeen',String(m))}catch(e){}}
+function A_cmTab(el){cmSync();CL.cmTab=el.dataset.v;if(CL.cmTab==='ads')adsSub();if(CL.cmTab==='res'){resSub();resMarkSeen()}if(CL.cmTab==='live')liveSub();render();window.scrollTo(0,0)}
 function trkUrl(t){var d=.008;return 'https://www.openstreetmap.org/export/embed.html?bbox='+(t.lng-d)+','+(t.lat-d)+','+(t.lng+d)+','+(t.lat+d)+'&layer=mapnik&marker='+t.lat+','+t.lng}
 function vCmTrk(){
   var c=CL.cmode,t=CL.trk;
-  if(!c.t)return '<div class="empty">Pa gen livrezon pou swiv kounye a. Louvri lyen swivi livrè a voye ba ou a.</div>';
+  if(!c.t)return '<div class="empty">'+T('Pa gen livrezon pou swiv kounye a. Louvri lyen swivi livrè a voye ba ou a.','Aucune livraison à suivre pour le moment. Ouvrez le lien de suivi envoyé par le livreur.')+'</div>';
   if(!t||!t.on)return '<div class="empty">Livrè a poko kòmanse pataje pozisyon li, oswa livrezon an fini.</div>';
   return '<div class="card" data-notr="1"><b>🚚 '+'Livrè a ap vini'+'</b><div class="muted" id="trkInfo">'+new Date(t.ts).toLocaleTimeString('fr-FR')+'</div></div><iframe id="trkFrame" title="Kat" style="width:100%;height:58vh;border:0;border-radius:16px" src="'+esc(trkUrl(t))+'"></iframe><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+t.lat+','+t.lng+'">Louvri nan Google Maps</a>';
 }
 function vCmLive(){
   var l=CL.liveCur;
-  if(!l||!/^https:\/\//.test(l.link||''))return '<div class="empty">Pa gen live kounye a. Lè Ver-Ma pouss kòmanse yon live, li parèt isit la.</div>';
+  if(!l||!/^https:\/\//.test(l.link||''))return '<div class="empty">'+T('Pa gen live kounye a. Lè Ver-Ma pouss kòmanse yon live, li parèt isit la.','Pas de live pour le moment. Quand Ver-Ma pouss démarre un live, il apparaît ici.')+'</div>';
   return '<div class="card" data-notr="1"><b>🔴 '+esc(l.name||'Live')+'</b><p class="muted" style="margin:6px 0 10px">Ver-Ma pouss ap fè yon live. Antre pou w wè l.</p><div class="bar" style="margin:0"><button class="btn primary" data-act="cmLiveGo">Antre nan live la</button></div></div>';
 }
 function A_cmLiveGo(){if(CL.liveCur)embedOpen(CL.liveCur.link)}
 function cmSubsExtra(){
   var db=CL.db,c=CL.cmode;if(!db)return;
-  db.doc('live/current').onSnapshot(function(s){CL.liveCur=s.exists?s.data():null;if(CL.cmTab==='live')render()},function(){});
   if(c.t)db.doc('track/'+c.t).onSnapshot(function(s){
     var t=s.exists?s.data():null,was=CL.trk;CL.trk=t;
     if(CL.cmTab!=='trk')return;
@@ -3473,9 +3521,25 @@ document.addEventListener('input',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
 
 var EXF={
+"Kopye done yo epi kole yo yon kote ki sèten (nòt, oswa voye l ba tèt ou). Foto kliyan yo pa antre nan kopi sa a.":"Copiez les données et collez-les dans un endroit sûr (notes, ou envoyez-les à vous-même). Les photos des clients ne sont pas incluses dans cette copie.",
+"Òganize livrezon yo, navige ak Google Maps oswa Waze, epi pataje kote w an dirèk ak kliyan an (kat GPS an dirèk la) pou l swiv ou.":"Organisez les livraisons, naviguez avec Google Maps ou Waze, et partagez votre position en direct avec le client (carte GPS en direct) pour qu’il vous suive.",
+"Kliyan ki kòmande nan app la voye kote l ak kòmand lan. Pou lòt yo, kole lyen oswa kowòdone yo la. App la li kowòdone yo, mete kliyan an sou kat la epi ba w wout la. Pou swiv li pi lontan, kole nouvo lyen an chak fwa kliyan an voye yon lòt.":"Les clients qui commandent dans l’app envoient leur position avec la commande. Pour les autres, collez le lien ou les coordonnées ici. L’app lit les coordonnées, place le client sur la carte et vous donne l’itinéraire. Pour le suivre plus longtemps, collez le nouveau lien chaque fois que le client en envoie un autre.",
+"Kliyan ki kòmande nan app la voye kote l ak kòmand lan (📍). Sinon kole lyen oswa kowòdone a anba a.":"Les clients qui commandent dans l’app envoient leur position avec la commande (📍). Sinon, collez le lien ou les coordonnées ci-dessous.",
+"kòmanse \"GPS an dirèk\" la (anwo a), epi voye kliyan an lyen livrezon an nan Chat la. Kliyan an wè ou sou kat la.":"commencez le « GPS en direct » (ci-dessus), puis envoyez au client le lien de livraison dans le Chat. Le client vous voit sur la carte.",
+"Jitsi louvri andedan app la. Zoom ak Google Meet louvri nan yon lòt app. App la kreye lyen an, ou anonse l bay kliyan yo (bouton Anonse bay kliyan) epi li kenbe pwogram nan.":"Jitsi s’ouvre dans l’app. Zoom et Google Meet s’ouvrent dans une autre app. L’app crée le lien, vous l’annoncez aux clients (bouton Annoncer aux clients) et elle garde le programme.",
+"Anonse bay kliyan":"Annoncer aux clients",
+"Kliyan yo voye foto cheve yo nan Chat la. Nan Mesaj → Chat, peze \"+ Mete nan Evolisyon\" anba foto a (oswa \"Resevwa foto\"), epi swiv evolisyon yo semèn apre semèn. Foto yo rete sou telefòn ou sèlman.":"Les clients envoient les photos de leurs cheveux dans le Chat. Dans Messages → Chat, appuyez sur « + Ajouter à Évolution » sous la photo (ou « Recevoir des photos »), puis suivez l’évolution semaine après semaine. Les photos restent sur votre téléphone uniquement.",
+"Fè yon afich oswa yon videyo kout ak foto pwodwi a, pri a ak nimewo telefòn ou. Epi pibliye l pou kliyan yo nan app la, oswa pataje l sou Facebook oswa Instagram.":"Créez une affiche ou une courte vidéo avec la photo du produit, le prix et votre numéro de téléphone. Puis publiez-la pour les clients dans l’app, ou partagez-la sur Facebook ou Instagram.",
+"Nimewo telefòn":"Numéro de téléphone",
+"Stòk minimòm":"Stock minimum",
+"Nòt":"Note",
+"Nouvèl":"Nouveautés",
+"Rezilta":"Résultats",
+"+ Mete nan Evolisyon":"+ Ajouter à Évolution",
+"Pibliye pou kliyan yo":"Publier pour les clients",
 "Pwodwi yo":"Les produits","Kòmand ou":"Votre commande","Telefòn":"Téléphone","Adrès / zòn livrezon":"Adresse / zone de livraison","Nòt (opsyonèl)":"Note (facultatif)","Voye kòmand sou WhatsApp":"Envoyer la commande sur WhatsApp","Kòmand lan ale dirèk sou WhatsApp Ver-Ma pouss. Nou ap kontakte w pou konfime.":"La commande part directement sur le WhatsApp de Ver-Ma pouss. Nous vous contacterons pour confirmer.","Pwodwi yo ap vini talè.":"Les produits arrivent bientôt.","Mwens":"Moins","Plis":"Plus",
 "WhatsApp ak paj kliyan Ver-Ma pouss (san Claude)":"WhatsApp et page client Ver-Ma pouss (sans Claude)","Kliyan yo pa bezwen kont Claude. Yo wè pri yo epi kòmande dirèk sou WhatsApp ou.":"Les clients n’ont pas besoin de compte Claude. Ils voient les prix et commandent directement sur votre WhatsApp.","Nimewo WhatsApp ou":"Votre numéro WhatsApp","Sove nimewo":"Enregistrer le numéro","Voye lis pri sou WhatsApp":"Envoyer la liste de prix sur WhatsApp","Kopye lis pri":"Copier la liste de prix","Telechaje paj kliyan":"Télécharger la page client","Kijan pou mwen gen pwòp lyen mwen?":"Comment avoir mon propre lien ?","Opsyon: lyen Claude (chat ak kont andedan app la)":"Option : lien Claude (chat et compte dans l’app)","Sa mande kliyan yo gen yon kont Claude gratis.":"Cela demande aux clients un compte Claude gratuit.",
-"Videyo: dire, foto/videyo ak son":"Vidéo : durée, photos/vidéos et son","Dire videyo a":"Durée de la vidéo","8 segonn":"8 secondes","15 segonn":"15 secondes","30 segonn":"30 secondes","60 segonn":"60 secondes","Mete plizyè foto ak/oswa videyo (jiska 12)":"Ajouter plusieurs photos et/ou vidéos (jusqu’à 12)","Retire yo":"Les retirer","Si ou pa chwazi anyen, app la sèvi ak foto pwodwi a.":"Si vous ne choisissez rien, l’app utilise la photo du produit.","Son nan videyo a":"Son de la vidéo","Pa gen son":"Pas de son","Mizik (otomatik)":"Musique (automatique)","Mizik/son mwen (fichye)":"Ma musique/mon son (fichier)","Fichye son (mp3, m4a, wav)":"Fichier son (mp3, m4a, wav)","🎙 Anrejistre vwa mwen":"🎙 Enregistrer ma voix","■ Sispann anrejistre":"■ Arrêter l’enregistrement","▶ Tande":"▶ Écouter","Mikwo a mache nan app ki enstale a (zip la) oswa nan navigatè a. Son videyo ou chwazi yo pa enkli: sèlman mizik la ak vwa ou.":"Le micro fonctionne dans l’app installée (zip) ou dans le navigateur. Le son des vidéos choisies n’est pas inclus : seulement la musique et votre voix.",
+"Videyo: dire, foto/videyo ak son":"Vidéo : durée, photos/vidéos et son","Dire videyo a":"Durée de la vidéo","8 segonn":"8 secondes","15 segonn":"15 secondes","30 segonn":"30 secondes","60 segonn":"60 secondes","Mete plizyè foto ak/oswa videyo (jiska 12)":"Ajouter plusieurs photos et/ou vidéos (jusqu’à 12)","Retire yo":"Les retirer","Si ou pa chwazi anyen, app la sèvi ak foto pwodwi a.":"Si vous ne choisissez rien, l’app utilise la photo du produit.","Son nan videyo a":"Son de la vidéo","Pa gen son":"Pas de son","Mizik (otomatik)":"Musique (automatique)","Mizik/son mwen (fichye)":"Ma musique/mon son (fichier)","Fichye son (mp3, m4a, wav)":"Fichier son (mp3, m4a, wav)","🎙 Anrejistre vwa mwen":"🎙 Enregistrer ma voix","■ Sispann anrejistre":"■ Arrêter l’enregistrement","▶ Tande":"▶ Écouter","Mikwo a mache nan app ki enstale a oswa nan navigatè a. Son videyo ou chwazi yo pa enkli: sèlman mizik la ak vwa ou.":"Le micro fonctionne dans l’app installée ou dans le navigateur. Le son des vidéos choisies n’est pas inclus : seulement la musique et votre voix.",
 "Chat":"Chat","Kòmantè":"Avis","Kont mwen":"Mon compte","Byenveni nan Ver-Ma pouss 🌿":"Bienvenue chez Ver-Ma pouss 🌿","Lwil ak pomad natirèl pou cheve w. Gade pri yo, epi ekri nou nan Chat la pou kòmande.":"Huiles et pommades naturelles pour vos cheveux. Voyez les prix et écrivez-nous dans le Chat pour commander.","Nouvèl ak piblisite":"Nouveautés et publicités","Pri yo":"Les prix","Pri yo ap vini talè.":"Les prix arrivent bientôt.","Kòmande":"Commander","Ap chaje...":"Chargement...","Pwodwi yo pa disponib sou aparèy sa a.":"Les produits ne sont pas disponibles sur cet appareil.","Kreye kont ou":"Créez votre compte","Mete non ou pou nou ka ekri w tounen.":"Mettez votre nom pour que nous puissions vous répondre.","Kreye kont mwen":"Créer mon compte","Non ou":"Votre nom","Nimewo telefòn (opsyonèl)":"Numéro de téléphone (facultatif)","Ekri nou, voye foto":"Écrivez-nous, envoyez des photos","Poko gen mesaj. Ekri premye a anba a.":"Pas encore de message. Écrivez le premier ci-dessous.","📷 Foto":"📷 Photo","Kòmantè ak nòt":"Avis et notes","Kite yon kòmantè":"Laisser un avis","Modifye kòmantè ou":"Modifier votre avis","Voye kòmantè":"Envoyer l’avis","Retire":"Retirer","Poko gen kòmantè. Se ou ki ka premye a!":"Pas encore d’avis. Soyez le premier !","Poko gen kòmantè.":"Pas encore d’avis.","Modifye non / nimewo":"Modifier nom / numéro","Pataje app la":"Partager l’app","Voye lyen an bay zanmi w.":"Envoyez le lien à vos amis.","Kliyan yo nan app la":"Clients de l’app","1. Pataje lyen app la":"1. Partager le lien de l’app","2. Fè kliyan yo ka ekri (enpòtan)":"2. Permettre aux clients d’écrire (important)","Pibliye pri yo kounye a":"Publier les prix maintenant","Piblisite pibliye":"Publicités publiées","Kliyan ak chat":"Clients et chat","Kòmantè kliyan yo":"Avis des clients","Pa gen kliyan ankò. Yo parèt isit la lè yo kreye kont yo.":"Pas encore de clients. Ils apparaissent ici dès qu’ils créent leur compte.","Mete nan app kliyan":"Mettre dans l’app client","Reponn":"Répondre","Kache":"Masquer","Montre":"Afficher","Kont kliyan":"Compte client","Repons ou":"Votre réponse","Modifye kont mwen":"Modifier mon compte","Kliyan yo pa wè done biznis ou yo (kòmand, kès, depans). Yo wè sèlman pwodwi, pri, piblisite ak kòmantè.":"Les clients ne voient pas vos données (commandes, caisse, dépenses). Ils voient seulement produits, prix, publicités et avis.",
 "+ Ajoute":"+ Ajouter","+ Ajoute foto":"+ Ajouter une photo","+ Depans":"+ Dépense","+ Lajan antre":"+ Entrée d’argent","+ Nouvo kontak":"+ Nouveau contact","+ Nouvo kòmand":"+ Nouvelle commande","+ Nouvo pwodwi":"+ Nouveau produit","+ Planifye yon live":"+ Planifier un live","+ Ajoute yon liy":"+ Ajouter une ligne",
 "Akey":"Accueil","Kwasans":"Croissance","Kòmand":"Commandes","Mesaj":"Messages","Stòk":"Stock","Pri":"Prix","Kès":"Caisse","Meni":"Menu","Bilan":"Bilan",
@@ -3517,12 +3581,12 @@ var PHF=[
 ["rete","reste"],["sèlman nan stòk","seulement en stock"],
 ["Mikwo a pa ka kòmanse. Ekri kesyon ou.","Le micro ne peut pas démarrer. Écrivez votre question."],["Mikwo a pa mache kounye a. Verifye entènèt ou epi eseye ankò.","Le micro ne marche pas pour le moment. Vérifiez votre connexion et réessayez."],["Mikwo a pa mache nan navigatè sa a. Ouvri app la nan Chrome sou Android, oswa ekri kesyon ou.","Le micro ne marche pas dans ce navigateur. Ouvrez l’app dans Chrome sur Android, ou écrivez votre question."],["Mwen pa gen pèmisyon pou itilize mikwo a. Pèmèt mikwo a nan paramèt navigatè a.","Je n’ai pas la permission d’utiliser le micro. Autorisez le micro dans les paramètres du navigateur."],["Mwen pa tande anyen. Eseye ankò.","Je n’ai rien entendu. Réessayez."],["Telefòn sa a pa sipòte vwa.","Ce téléphone ne prend pas en charge la voix."],
 ["Peze sou Ayiti pou louvri kat li. Peze yon nimewo pou wè kliyan an.","Appuyez sur Haïti pour ouvrir sa carte. Appuyez sur un numéro pour voir le client."],["Peze yon nimewo sou glòb la pou wè kliyan an.","Appuyez sur un numéro du globe pour voir le client."],
-["Trennen glòb la ak dwèt ou pou vire l. Pense ak de dwèt oswa itilize + ak − pou zoom. Kontou peyi yo senplifye.","Faites tourner le globe avec le doigt. Pincez à deux doigts ou utilisez + et − pour zoomer. Les contours des pays sont simplifiés."],
+["Trennen glòb la ak dwèt ou pou vire l. Peze ak de dwèt oswa itilize + ak − pou zoom. Kontou peyi yo senplifye.","Faites tourner le globe avec le doigt. Pincez à deux doigts ou utilisez + et − pour zoomer. Les contours des pays sont simplifiés."],
 ["Trennen kat la pou deplase l, pense pou zoom. Peze yon nimewo pou wè kliyan an.","Faites glisser la carte pour la déplacer, pincez pour zoomer. Appuyez sur un numéro pour voir le client."],["Kat apwoksimatif: kontou, relyèf, rivyè ak wout yo trase a men, se pa imaj satelit. Liy tirè a se fwontyè ak Repiblik Dominikèn.","Carte simplifiée : les contours sont approximatifs. La ligne pointillée est la frontière avec la République dominicaine."],
 ["Pozisyon relatif livrezon yo, san fon kat. Liy lan swiv òd livrezon an.","Positions relatives des livraisons, sans fond de carte. La ligne suit l’ordre des livraisons."],["Pozisyon relatif","Position relative"],
 ["Òganize livrezon yo, navige ak Google Maps oswa Waze, epi pataje kote w an dirèk ak kliyan an sou WhatsApp pou l swiv ou.","Organisez les livraisons, naviguez avec Google Maps ou Waze, et partagez votre position en direct avec le client sur WhatsApp pour qu’il vous suive."],
 ["Si kliyan an voye kote l sou WhatsApp, kopye lyen an epi kole l la. Kowòdone yo ap parèt sou kat la.","Si le client envoie sa position sur WhatsApp, copiez le lien et collez-le ici. Les coordonnées apparaîtront sur la carte."],["Pou kliyan an swiv ou an dirèk:","Pour que le client vous suive en direct :"],["nan WhatsApp, peze 📎, chwazi","dans WhatsApp, appuyez sur 📎, choisissez"],
-["Pa ka jwenn GPS la isit la. Enstale aplikasyon an sou telefòn ou (zip la, sou yon lyen https) epi pèmèt aksè a kote a.","Impossible d’accéder au GPS ici. Installez l’application sur votre téléphone (le zip, via un lien https) et autorisez l’accès à la position."],["Pa ka kopye otomatikman. Chwazi lyen an epi kopye li.","Copie automatique impossible. Sélectionnez le lien et copiez-le."],["Pa ka kopye otomatikman. Chwazi tèks la epi kopye li.","Copie automatique impossible. Sélectionnez le texte et copiez-le."],["Peze \"Pozisyon mwen\" anvan, pou app la konnen kote w ye.","Appuyez d’abord sur « Ma position » pour que l’app sache où vous êtes."],
+["Pa ka jwenn GPS la isit la. Louvri app la nan lyen https li a (oswa enstale l sou telefòn ou) epi pèmèt aksè a kote a.","Impossible d’accéder au GPS ici. Ouvrez l’app depuis son lien https (ou installez-la sur votre téléphone) et autorisez l’accès à la position."],["Pa ka kopye otomatikman. Chwazi lyen an epi kopye li.","Copie automatique impossible. Sélectionnez le lien et copiez-le."],["Pa ka kopye otomatikman. Chwazi tèks la epi kopye li.","Copie automatique impossible. Sélectionnez le texte et copiez-le."],["Peze \"Pozisyon mwen\" anvan, pou app la konnen kote w ye.","Appuyez d’abord sur « Ma position » pour que l’app sache où vous êtes."],
 ["Ajoute kote (lyen Google Maps oswa kowòdone) nan kòmand yo pou w wè livrezon yo sou kat la.","Ajoutez un lieu (lien Google Maps ou coordonnées) aux commandes pour voir les livraisons sur la carte."],["Pa gen livrezon ak kote ankò.","Pas encore de livraison avec lieu."],["Kliyan an wè ou sou kat la.","Le client vous voit sur la carte."],["Pozisyon mwen:","Ma position :"],["Kote livrezon:","Lieu de livraison :"],["(kote apwoksimatif)","(emplacement approximatif)"],["Kote livrezon","Lieu de livraison"],
 ["Livrezon an atant (","Livraisons en attente ("],["Livrezon an atant","Livraisons en attente"],
 ["Ekri kliyan yo ak modèl mesaj pare. Mesaj la pati sou WhatsApp, epi app la kenbe istwa a isit la.","Écrivez aux clients avec des modèles de messages prêts. Le message part sur WhatsApp et l’app garde l’historique ici."],["Poko gen mesaj. Chwazi yon modèl anba a oswa ekri mesaj ou.","Pas encore de message. Choisissez un modèle ci-dessous ou écrivez votre message."],["Ekri mesaj la isit la...","Écrivez le message ici..."],["Ekri oswa chwazi yon mesaj anvan.","Écrivez ou choisissez d’abord un message."],["Efase istwa","Effacer l’historique"],["Efase tout istwa mesaj ak kliyan sa a?","Effacer tout l’historique des messages avec ce client ?"],["Pa gen kliyan ankò. Yo parèt isit la otomatikman lè w anrejistre yon kòmand, oswa ajoute yon kontak.","Pas encore de clients. Ils apparaissent ici automatiquement quand vous enregistrez une commande ou ajoutez un contact."],["Pa gen nimewo: WhatsApp ap kite w chwazi kontak la.","Pas de numéro : WhatsApp vous laissera choisir le contact."],["Mesaj la kopye.","Message copié."],["Lyen an kopye.","Lien copié."],
