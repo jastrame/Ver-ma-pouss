@@ -3184,6 +3184,7 @@ A.cmAuth=function(){
   },function(e){if(b)b.disabled=false;alert2(cmAuthErr(e))});
 };
 A.cmOut=function(){confirmSheet(T('Dekonekte kont ou?','Se déconnecter ?'),function(){try{localStorage.removeItem('vmpFbC')}catch(e){}location.reload()})};
+var VMP_V='v41';
 var BIP=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;if(CL.cmode)cmSoft()});
 window.addEventListener('appinstalled',function(){BIP=null;if(CL.cmode)cmSoft()});
@@ -3260,6 +3261,7 @@ function vCmOrder(){
   h+='<h2 id="cmForm" style="margin:18px 0 8px">'+T('Plase kòmand ou','Passer votre commande')+'</h2><div class="ccard">'+(lines?'<div style="margin-bottom:8px">'+lines+'</div>':'<p class="muted" style="margin:0 0 8px">'+T('Poko gen pwodwi nan panye a. Chwazi yo anwo a.','Aucun produit dans le panier. Choisissez-les plus haut.')+'</p>')+'<label>'+T('Non ou','Votre nom')+'<input id="cmName" maxlength="60" value="'+esc(CL.co.name)+'" autocomplete="name"></label><label>'+T('Telefòn','Téléphone')+'<input id="cmPhone" type="tel" maxlength="30" value="'+esc(CL.co.phone)+'" autocomplete="tel"></label><label>'+T('Adrès / zòn livrezon','Adresse / zone de livraison')+'<input id="cmZone" maxlength="120" value="'+esc(CL.co.zone)+'"></label><label>'+T('Nòt (opsyonèl)','Note (facultatif)')+'<textarea id="cmNote" maxlength="300">'+esc(CL.co.note)+'</textarea></label><div style="display:flex;justify-content:space-between;font-size:18px;margin:10px 0"><b>Total</b><b>'+fmt(tot)+'</b></div><div class="bar" style="margin:0"><button class="btn" data-act="cmLoc">'+(CL.co.loc?'✓ '+T('Kote w anrejistre','Position enregistrée'):'📍 '+T('Voye kote m pou livrezon','Envoyer ma position pour la livraison'))+'</button></div><button class="btn primary" data-act="cmSend" style="width:100%;margin-top:10px;padding:14px;font-size:16px">'+T('Voye kòmand mwen','Envoyer ma commande')+'</button><p class="muted" style="font-size:12px;margin:8px 0 0">'+T('Kòmand lan ale dirèk nan app Ver-Ma pouss. Nou ap kontakte w pou konfime.','La commande arrive directement dans l’app Ver-Ma pouss. Nous vous contactons pour confirmer.')+'</p></div>';
   h+=cmMyOrders();
   if(CL.me)h+='<div class="card" data-notr="1" style="display:flex;align-items:center;gap:10px;margin-top:16px"><div class="grow"><b>'+esc(CL.me.name||'')+'</b><div class="muted" style="font-size:13px">'+esc(CL.me.phone||'')+'</div></div><button class="btn sm" data-act="cmOut">'+T('Dekonekte','Se déconnecter')+'</button></div>';
+  h+='<p class="muted" style="text-align:center;font-size:11px;margin:18px 0 0" data-notr="1">Ver-Ma pouss · '+VMP_V+'</p>';
   if(cnt>0)h+='<div style="height:78px"></div><div class="cartbar"><div><small>'+cnt+' '+T('atik','articles')+'</small><b>'+fmt(tot)+'</b></div><button class="btn primary" data-act="cmToForm">'+T('Plase kòmand','Commander')+' →</button></div>';
   return h;
 }
@@ -3307,7 +3309,7 @@ function cmLink(){
 }
 function cmCard(){
   var lk=cmLink();
-  var h='<div class="card" data-notr="1"><b>'+T('Lyen pou kliyan yo','Lien pour les clients')+'</b><p class="muted" style="margin:6px 0 8px">'+T('Kliyan yo wè paj kouvèti a, akèy la, pwodwi yo, nouvèl, rezilta, chat ak livrezon. Yo kòmande dirèk nan app la, epi kòmand lan rive nan tab Kòmand ou. Yo pa wè rès app la.','Les clients voient la couverture, l’accueil, les produits, les nouveautés, les résultats, le chat et la livraison. Ils commandent directement dans l’app et la commande arrive dans votre onglet Commandes. Ils ne voient pas le reste de l’app.')+'</p>';
+  var h='<div class="card" data-notr="1"><p class="muted" style="margin:0 0 6px;font-size:12px">Ver-Ma pouss '+VMP_V+' · '+T('Pwodwi pibliye pou kliyan: ','Produits publiés pour les clients : ')+shopItems().length+' <button class="btn sm" data-act="shopNow">'+T('Pibliye kounye a','Publier maintenant')+'</button></p><b>'+T('Lyen pou kliyan yo','Lien pour les clients')+'</b><p class="muted" style="margin:6px 0 8px">'+T('Kliyan yo wè paj kouvèti a, akèy la, pwodwi yo, nouvèl, rezilta, chat ak livrezon. Yo kòmande dirèk nan app la, epi kòmand lan rive nan tab Kòmand ou. Yo pa wè rès app la.','Les clients voient la couverture, l’accueil, les produits, les nouveautés, les résultats, le chat et la livraison. Ils commandent directement dans l’app et la commande arrive dans votre onglet Commandes. Ils ne voient pas le reste de l’app.')+'</p>';
   if(!S.settings.appUrl)h+='<p class="muted">'+T('Anvan: sove lyen app la (GitHub/Netlify) nan kare "Pataje app la ak done yo".','D’abord : enregistrez le lien de l’app (GitHub/Netlify) dans la carte « Partager l’app et les données ».')+'</p>';
   else if(!lk)h+='<p class="muted">'+T('Konekte chat la anvan (Mesaj → Chat) pou lyen kliyan an parèt.','Connectez d’abord le chat (Messages → Chat) pour voir le lien client.')+'</p>';
   else h+='<p style="word-break:break-all;font-size:12px;margin:0 0 8px">'+esc(lk)+'</p><div class="bar" style="margin:0"><button class="btn" data-act="cmCopy">'+T('Kopye lyen kliyan','Copier le lien client')+'</button><button class="btn primary" data-act="cmShare">'+T('Pataje','Partager')+'</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">'+T('Lè w chanje pri, voye lyen an ankò (li gen pri yo ladan l).','Quand vous changez un prix, renvoyez le lien (il contient les prix).')+'</p>';
@@ -3315,7 +3317,7 @@ function cmCard(){
 }
 A.cmShare=function(){var l=cmLink();if(l)shareNow(T('Bonjou! Gade pwodwi Ver-Ma pouss epi kòmande nan app la: ','Bonjour ! Découvrez les produits Ver-Ma pouss et commandez dans l’app : '),l)};
 function A_cmCopy(){var l=cmLink();try{navigator.clipboard.writeText(l).then(function(){alert2(T('Lyen an kopye.','Lien copié.'))},function(){alert2(T('Kopye lyen an:','Copiez le lien :'),l)})}catch(e){alert2(T('Kopye lyen an:','Copiez le lien :'),l)}}
-A.cmCopy=A_cmCopy;
+A.cmCopy=A_cmCopy;A.shopNow=function(){if(!CL.owner){alert2(T('Konekte chat la anvan (Mesaj → Chat).','Connectez d’abord le chat (Messages → Chat).'));return}if(!shopItems().length){alert2(T('Mete pri sou pwodwi yo anvan (Pwodwi → Modifye).','Mettez d’abord un prix sur les produits (Produits → Modifier).'));return}CL.lastShop='';shopPush(true);alert2(T('Katalòg la pibliye. ✓','Catalogue publié. ✓'))};
 document.addEventListener('input',function(e){var t=e.target;if(t&&/^cm(Name|Phone|Zone|Note)$/.test(t.id))cmSync()});
 
 /* ---------- realtime: chat (Mesaj), GPS an dirèk, live videyo andedan app la ---------- */
