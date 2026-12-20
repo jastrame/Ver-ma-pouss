@@ -2527,6 +2527,9 @@ A.locView=function(el){var o=ordr(el.dataset.id);if(!o||!hasGeo(o))return;A.open
 A.locGlobe=function(el){var o=ordr(el.dataset.id);if(!o||!hasGeo(o))return;var c=document.getElementById('globe');if(c)c.scrollIntoView({block:'center'});gFly(o.lng,o.lat,12)};
 
 A.evoAdd=A_evoAdd;A.evoCopy=A_evoCopy;A.evoDel=A_evoDel;A.adFmt=A_adFmt;A.adTpl=A_adTpl;A.adImg=A_adImg;A.adMixClear=function(){AD.mix=[];render();adPaint()};A.adRec=A_adRec;A.adVoicePlay=A_adVoicePlay;A.adVoiceDel=function(){AD.voice=null;AD.voiceSec=0;render()};A.adVideo=A_adVideo;A.adShare=A_adShare;A.adDl=A_adDl;A.adCopy=A_adCopy;A.pubFromEvo=A_pubFromEvo;
+var GREET_FR='Bienvenue chez Ver-Ma pouss😊\nNotre formule repose sur un mélange d\'huiles végétales choisies pour leur richesse nutritive et d\'infusions de plantes comme le romarin, le fenugrec, le moringa et l\'hibiscus, enrichies en vitamine E. Elle aide à assouplir les cheveux et à entretenir un cuir chevelu sain.\n\nNous sommes ravis de vous servir.\nComment pouvons-nous vous aider ??';
+var GREET_HT='Byenvini nan Ver-Ma pouss😊\nFòmil nou an baze sou yon melanj lwil vejetal nou chwazi pou richès nitritif yo, ak enfizyon plant tankou women, fenigrèk, moringa ak ibiskis, ki rich ak vitamin E. Li ede fè cheve yo mou epi kenbe po tèt la an sante.\n\nNap kontan sèvi w\nKòman ou vle nou ede w ??';
+function greetText(){return UL==='fr'?GREET_FR:GREET_HT}
 function A_greetCopy(){var t=GREET;try{navigator.clipboard.writeText(t).then(function(){alert2('Mesaj la kopye. Kole l nan WhatsApp Business.')},function(){alert2('Kopye mesaj la manyèlman:',t)})}catch(e){alert2('Kopye mesaj la manyèlman:',t)}}
 A.greetCopy=A_greetCopy;
 /* ---------- cloud: kont kliyan, chat, kòmantè, pri ---------- */
@@ -2700,7 +2703,7 @@ function profSave(fd){
   var ref=CL.db.doc('clients/'+CL.id);
   var first=!CL.me;
   var p=CL.me?ref.update(d):ref.set(Object.assign({ts:Date.now(),lastTs:0,seen:0,last:'',lastFrom:''},d));
-  p.then(function(){if(first)cSendMsg(CL.id,'o',GREET,'')}).catch(clErr);
+  p.then(function(){if(first)cSendMsg(CL.id,'o',greetText(),'')}).catch(clErr);
 }
 function vCChat(){
   if(!CL.db||!CL.id)return '<h2>Chat</h2><div class="empty">Chat la mande pou ou konekte sou Claude epi louvri lyen app la.</div>';
@@ -3179,12 +3182,12 @@ A.cmAuth=function(){
   fbSign(up?'up':'pw',cmEmail(ph),a.pw).then(function(){
     cmStart();
     if(up){var d={name:String(a.name).trim().slice(0,60),phone:String(a.phone).trim().slice(0,30),ts:Date.now(),lastTs:0,seen:0,last:'',lastFrom:''};
-      CL.db.doc('clients/'+CL.id).set(d).then(function(){cSendMsg(CL.id,'o',GREET,'')}).catch(clErr)}
+      CL.db.doc('clients/'+CL.id).set(d).then(function(){cSendMsg(CL.id,'o',greetText(),'')}).catch(clErr)}
     CL.au={};
   },function(e){if(b)b.disabled=false;alert2(cmAuthErr(e))});
 };
 A.cmOut=function(){confirmSheet(T('Dekonekte kont ou?','Se déconnecter ?'),function(){try{localStorage.removeItem('vmpFbC')}catch(e){}location.reload()})};
-var VMP_V='v41';
+var VMP_V='v42';
 var BIP=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;if(CL.cmode)cmSoft()});
 window.addEventListener('appinstalled',function(){BIP=null;if(CL.cmode)cmSoft()});
@@ -3235,7 +3238,7 @@ function vClientOnly(){
   if(t==='ord')return vCmOrder();
   return vCmHead()+cmSeg()+(t==='chat'?vCChat():t==='trk'?vCmTrk():t==='ads'?vCmAds():t==='res'?vCmRes():vCmLive());
 }
-function vCmHead(){return '<div class="welcome" style="min-height:150px"><div><h1 style="font-size:34px">Ver-Ma <span>pouss</span></h1><p>Soin capillaire</p></div></div>'}
+function vCmHead(){return '<div class="welcome" style="min-height:150px"><div><h1 style="font-size:34px">Ver-Ma <span>pouss</span></h1><p>'+T('Swen cheve','Soin capillaire')+'</p></div></div>'}
 function cmThumb(p){return '<img class="pimg" loading="lazy" alt="" src="'+esc(p.img||'photo.jpg')+'" onerror="this.onerror=null;this.src=\'photo.jpg\'">'}
 function vCmOrder(){
   var c=CL.cmode,hi=new Date().getHours()<12?'Bonjou':'Bonswa';
@@ -3243,13 +3246,13 @@ function vCmOrder(){
   if(!CL.co.name&&CL.me&&CL.me.name)CL.co.name=CL.me.name;
   if(!CL.co.phone&&CL.me&&CL.me.phone)CL.co.phone=CL.me.phone;
   var nm=(CL.me&&CL.me.name)?' '+esc(String(CL.me.name).split(/\s+/)[0]):'';
-  var h='<div class="welcome" style="min-height:190px"><div><small data-notr="1">'+hi+nm+', '+T('byenvini nan','bienvenue chez')+'</small><h1>Ver-Ma <span>pouss</span></h1><p>Soin capillaire · '+T('La promesse d’une pousse visible !','La promesse d’une pousse visible !')+'</p></div></div>';
+  var h='<div class="welcome" style="min-height:190px"><div><small data-notr="1">'+(new Date().getHours()<12?T('Bonjou','Bonjour'):T('Bonswa','Bonsoir'))+nm+', '+T('byenvini nan','bienvenue chez')+'</small><h1>Ver-Ma <span>pouss</span></h1><p>'+T('Swen cheve','Soin capillaire')+' · '+T('Pwomès yon kwasans ki vizib !','La promesse d’une pousse visible !')+'</p></div></div>';
   if(IT.length)h+='<div class="pstrip" data-notr="1">'+IT.map(function(p,i){return '<button class="pchip" data-act="cmGo" data-i="'+i+'" aria-label="'+esc(p.n)+'">'+cmThumb(p)+'<b>'+esc(p.n)+'</b><span>'+fmt(p.p)+'</span></button>'}).join('')+'</div>';
   h+=cmInstallCard()+cmSeg();
   if(CL.sentOk)h+='<div class="card" style="border-color:#2e7d32;background:rgba(46,125,50,.10)" data-notr="1"><b>✓ '+T('Kòmand ou voye!','Commande envoyée !')+'</b><div class="muted" style="font-size:13px">'+T('Nou resevwa l. N ap kontakte w pou konfime ak livrezon. Gade eta li anba nan « Kòmand mwen yo ».','Nous l’avons reçue. Nous vous contactons pour confirmer et livrer. Suivez son état plus bas dans « Mes commandes ».')+'</div></div>';
-  h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(GREET)+'</div>';
+  h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(greetText())+'</div>';
   h+='<h2 style="margin:16px 0 8px">'+T('Katalòg pwodwi','Catalogue produits')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+T('Chwazi kantite a ak bouton + a. Si w pran an gwo, pri a bese otomatikman.','Choisissez la quantité avec le bouton +. En gros, le prix baisse automatiquement.')+'</p>';
-  if(!IT.length)h+='<div class="empty">'+T('Pwodwi yo ap vini talè.','Les produits arrivent bientôt.')+'</div>';
+  if(!IT.length)h+='<div class="card" data-notr="1"><b>'+T('Katalòg la ap vini talè.','Le catalogue arrive bientôt.')+'</b><div class="muted" style="font-size:13px">'+T('Ou kapab kòmande kanmenm: ekri sa w vle a (pwodwi ak kantite) nan kare « Nòt » anba a.','Vous pouvez commander quand même : écrivez ce que vous voulez (produit et quantité) dans la case « Note » plus bas.')+'</div></div>';
   h+='<div class="pgrid">';
   IT.forEach(function(p,i){
     var q=CL.cart[i]||0,cur=cmPrice(i,Math.max(q,1));
@@ -3277,10 +3280,14 @@ function cmSync(){
 function A_cmSend(){
   cmSync();var c=CL.cmode,items=[];
   Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0){var p=cmItems()[+k];items.push({n:p.n,q:q,p:cmPrice(+k,q)})}});
-  if(!items.length){alert2(T('Chwazi omwen yon pwodwi ak bouton + a.','Choisissez au moins un produit avec le bouton +.'));return}
+  var free=false;
+  if(!items.length){
+    if(!cmItems().length&&String(CL.co.note||'').trim().length>=3){items.push({n:String(CL.co.note).trim().slice(0,200),q:1,p:0});free=true}
+    else{alert2(cmItems().length?T('Chwazi omwen yon pwodwi ak bouton + a.','Choisissez au moins un produit avec le bouton +.'):T('Ekri sa w vle kòmande a nan kare « Nòt » la.','Écrivez ce que vous voulez commander dans la case « Note ».'));return}
+  }
   if(!CL.co.name.trim()||!CL.co.phone.trim()){alert2(T('Mete non ou ak telefòn ou.','Indiquez votre nom et votre téléphone.'));return}
   if(!CL.db||!CL.id){alert2(T('Koneksyon an poko pare. Eseye ankò nan yon ti moman.','La connexion n’est pas prête. Réessayez dans un instant.'));return}
-  var id='o'+Date.now().toString(36),o={uid:CL.id,name:CL.co.name.trim().slice(0,60),phone:CL.co.phone.trim().slice(0,30),zone:CL.co.zone.trim().slice(0,120),note:CL.co.note.trim().slice(0,300),items:items,total:cmTotal(),ts:Date.now(),st:'nouvo'};
+  var id='o'+Date.now().toString(36),o={uid:CL.id,name:CL.co.name.trim().slice(0,60),phone:CL.co.phone.trim().slice(0,30),zone:CL.co.zone.trim().slice(0,120),note:CL.co.note.trim().slice(0,300),items:items,total:cmTotal(),ts:Date.now(),st:'nouvo'};if(free)o.free=true;
   if(CL.co.loc){o.lat=CL.co.loc.lat;o.lng=CL.co.loc.lng}
   var btn=document.querySelector('[data-act=cmSend]');if(btn)btn.disabled=true;
   CL.db.doc('orders/'+CL.id+'/'+id).set(o).then(function(){
@@ -3565,6 +3572,7 @@ function ordFind(id){return (CL.ords||[]).filter(function(o){return o.id===id})[
 A.ordOk=function(el){
   var f=ordFind(el.dataset.id);if(!f)return;
   if(S.orders.some(function(x){return x.fbId===f.id})){CL.db.doc('orders/'+f.uid+'/'+f.id).update({st:'aksepte'}).catch(clErr);return}
+  if(f.free){CL.db.doc('orders/'+f.uid+'/'+f.id).update({st:'aksepte'}).catch(clErr);alert2(T('Kòmand lib aksepte. Kreye kòmand lan alamen nan Kòmand yo.','Commande libre acceptée. Créez la commande à la main dans Commandes.'));return}
   var items=[],miss=[];
   (f.items||[]).forEach(function(i){var p=S.products.filter(function(x){return x.name===i.n})[0];if(p)items.push({pid:p.id,qty:num(i.q)});else miss.push(i.n)});
   if(!items.length){alert2(T('Pwodwi yo pa jwenn nan stòk la. Kreye kòmand lan alamen.','Produits introuvables dans le stock. Créez la commande à la main.'));return}
