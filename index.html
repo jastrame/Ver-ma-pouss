@@ -74,6 +74,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .alert{background:var(--warnbg);border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
 .alert.bad{background:var(--badbg);border-color:var(--bad)}
 .empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+.pstrip{display:flex;gap:10px;overflow-x:auto;margin:12px -4px;padding:4px;scroll-snap-type:x proximity}
+.pchip{flex:0 0 96px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;text-align:center;font:inherit;color:var(--text,inherit);cursor:pointer}
+.pchip .pimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.pchip b{display:block;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pchip span{font-size:12px;color:var(--brand)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.pcard.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
+.pcard .pimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.pcard .pn{font-size:14px;line-height:1.2}.pcard .pp{font-size:17px;font-weight:800}.pcard .pw{font-size:12px;color:var(--muted)}
+.pcard .pq{display:flex;align-items:center;justify-content:space-between;margin-top:2px}.pcard .pq b{font-size:16px}
+.pcard .pt{font-size:12px;color:var(--brand);font-weight:700;text-align:right}
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#3a1f0f;color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cartbar small{display:block;opacity:.8}.cartbar b{font-size:18px}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px var(--body);cursor:pointer}
 .stepper b{min-width:34px;text-align:center}
@@ -2243,12 +2256,14 @@ function closeSheet(){document.getElementById('sheetHost').innerHTML=''}
 function lineRow(n,a){return '<div class="line"><input name="ln" placeholder="Non" value="'+esc(n)+'" aria-label="'+T('Non liy','Nom de la ligne')+'"><input name="la" type="number" inputmode="decimal" step="any" placeholder="G" value="'+esc(a)+'" aria-label="Montan"><button type="button" class="btn sm danger" data-act="rmLine" aria-label="'+T('Retire liy','Retirer la ligne')+'">✕</button></div>'}
 
 function prodForm(p){
-  p=p||newProduct('');
+  p=p||newProduct('');ui.pimg='';
   var body='<label>Non pwodwi<input name="name" required value="'+esc(p.name)+'"></label><div class="two"><label>Pri vant (G)<input name="price" type="number" inputmode="decimal" step="any" value="'+p.price+'"></label><label>Pri an gwo (G)<input name="wholesale" type="number" inputmode="decimal" step="any" value="'+p.wholesale+'"></label></div><label>Stòk minimòm<input name="min" type="number" inputmode="numeric" value="'+p.min+'"></label>';
+  body+='<div class="card" style="display:flex;gap:10px;align-items:center"><img id="pimgPrev" alt="" src="'+(p.img||'photo.jpg')+'" style="width:64px;height:64px;object-fit:cover;border-radius:12px"><label class="grow" style="margin:0">Foto pwodwi (kliyan yo wè l)<input type="file" id="pimgIn" accept="image/*"></label></div>';
   body+='<div><b style="font-size:14px">Depans pou 1 pwodwi</b><div class="lines" id="lines" style="margin-top:8px">'+p.lines.map(function(l){return lineRow(l.n,l.a)}).join('')+'</div><button type="button" class="btn sm" style="margin-top:8px" data-act="addLine">+ Ajoute yon liy</button></div>';
   return body;
 }
 function readProd(fd,p){
+  if(ui.pimg){p.img=ui.pimg;ui.pimg=''}
   p.name=String(fd.get('name')).trim();p.price=num(fd.get('price'));p.wholesale=num(fd.get('wholesale'));p.min=num(fd.get('min'));
   var ln=fd.getAll('ln'),la=fd.getAll('la');p.lines=[];
   ln.forEach(function(n,i){if(String(n).trim()||num(la[i]))p.lines.push({n:String(n).trim(),a:num(la[i])})});
@@ -2645,7 +2660,8 @@ function clSeen(){
   if((CL.me.lastTs||0)<=(CL.me.seen||0))return;
   CL.db.doc('clients/'+CL.id).update({seen:Date.now()}).catch(function(){});
 }
-function shopItems(){return S.products.filter(function(p){return num(p.price)>0}).map(function(p){return {id:p.id,name:p.name,price:num(p.price),wholesale:num(p.wholesale),min:num(p.wholesale)>0?num(p.min):0}})}
+function shopItems(){return S.products.filter(function(p){return num(p.price)>0}).map(function(p){return {id:p.id,name:p.name,price:num(p.price),wholesale:num(p.wholesale),min:num(p.wholesale)>0?num(p.min):0,img:p.img||''}})}
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='pimgIn'&&t.files&&t.files[0])clImg(t.files[0],function(u){ui.pimg=u;var im=document.getElementById('pimgPrev');if(im)im.src=u},420,.72)});
 function shopPush(force){
   if(!CL.owner||!CL.db)return;
   var it=shopItems(),h=JSON.stringify(it);
@@ -2928,8 +2944,9 @@ function fbPost(url,body,form){
 function fbSign(kind,email,pw){
   var idt=FB.cfg.h||'https://identitytoolkit.googleapis.com',u,b;
   if(kind==='pw'){u=idt+'/v1/accounts:signInWithPassword?key='+FB.cfg.a;b={email:email,password:pw,returnSecureToken:true}}
+  else if(kind==='up'){u=idt+'/v1/accounts:signUp?key='+FB.cfg.a;b={email:email,password:pw,returnSecureToken:true}}
   else{u=idt+'/v1/accounts:signUp?key='+FB.cfg.a;b={returnSecureToken:true}}
-  return fbPost(u,b).then(function(j){FB.tok=j.idToken;FB.exp=Date.now()+(num(j.expiresIn)-120)*1000;FB.sess={rt:j.refreshToken,uid:j.localId,email:j.email||'',kind:kind};fbSaveSess(FB.sess);return FB.sess});
+  return fbPost(u,b).then(function(j){FB.tok=j.idToken;FB.exp=Date.now()+(num(j.expiresIn)-120)*1000;FB.sess={rt:j.refreshToken,uid:j.localId,email:j.email||'',kind:kind==='up'?'pw':kind};fbSaveSess(FB.sess);return FB.sess});
 }
 function fbToken(){
   if(FB.tok&&Date.now()<FB.exp)return Promise.resolve(FB.tok);
@@ -3123,15 +3140,69 @@ function clientBoot(b){
   var sy=document.getElementById('sync');if(sy)sy.textContent='';
   if(c.fb&&c.fb.a&&c.fb.d){
     FB.cfg=c.fb;CL.client=true;
-    var go=function(){CL.db=fbDbMake();CL.id=FB.sess.uid;clSubs();cmSubsExtra();resSub();pubPoll();render()},ss=fbLoadSess();
-    if(ss&&ss.kind==='anon'&&ss.uid){FB.sess=ss;fbToken().then(go,function(){FB.sess=null;fbSign('anon').then(go,function(){})})}
-    else fbSign('anon').then(go,function(){});
+    var ss=fbLoadSess();CL.au={};CL.authMode='up';
+    if(ss&&ss.uid&&(ss.kind==='anon'||ss.kind==='pw')){FB.sess=ss;fbToken().then(cmStart,function(e){if(e&&(e.code==='unavailable'||e.code==='Failed to fetch'||!e.code||/network|fetch/i.test(String(e.code)))){CL.netErr=true;render();return}FB.sess=null;try{localStorage.removeItem(fbSessKey())}catch(x){}render()})}
   }
   return true;
 }
+function cmStart(){CL.db=fbDbMake();CL.id=FB.sess.uid;clSubs();cmSubsExtra();resSub();pubPoll();render()}
+function cmEmail(ph){return 'p'+String(ph).replace(/\D/g,'')+'@vmp-kliyan.app'}
+function cmAuthErr(e){
+  var c=String(e&&e.code||'');
+  if(/EMAIL_EXISTS/.test(c))return T('Nimewo sa a gen yon kont deja. Peze « Konekte ».','Ce numéro a déjà un compte. Touchez « Se connecter ».');
+  if(/WEAK_PASSWORD/.test(c))return T('Modpas la twò kout (6 karaktè omwen).','Mot de passe trop court (6 caractères minimum).');
+  if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c))return T('Telefòn oswa modpas pa bon.','Téléphone ou mot de passe incorrect.');
+  if(/TOO_MANY/.test(c))return T('Twòp eseye. Tann yon ti moman.','Trop d’essais. Patientez un instant.');
+  if(/OPERATION_NOT_ALLOWED/.test(c))return T('Kont yo pa aktive sou sèvè a (Email/Password).','Les comptes ne sont pas activés sur le serveur (Email/Mot de passe).');
+  return T('Pa ka konekte. Verifye entènèt ou epi eseye ankò.','Connexion impossible. Vérifiez internet et réessayez.');
+}
+function vCmAuth(){
+  var up=CL.authMode!=='in',au=CL.au||{};
+  var h=vCmHead()+'<div class="ccard" style="margin-top:14px"><div class="seg" style="margin-bottom:12px;width:100%"><button data-act="cmAuthMode" data-v="up" aria-pressed="'+up+'" style="flex:1">'+T('Kreye kont','Créer un compte')+'</button><button data-act="cmAuthMode" data-v="in" aria-pressed="'+(!up)+'" style="flex:1">'+T('Konekte','Se connecter')+'</button></div>';
+  h+='<p class="muted" style="margin:0 0 10px">'+(up?T('Kreye kont ou yon sèl fwa pou antre nan app la: pwodwi, kòmand, chat, rezilta, livrezon. Se menm kont sa a w ap itilize pou chat la.','Créez votre compte une seule fois pour entrer dans l’app : produits, commandes, chat, résultats, livraison. C’est le même compte pour le chat.'):T('Antre ak nimewo telefòn ou ak modpas ou.','Entrez avec votre numéro de téléphone et votre mot de passe.'))+'</p>';
+  if(up)h+='<label>'+T('Non ou','Votre nom')+'<input id="aName" maxlength="60" autocomplete="name" value="'+esc(au.name||'')+'"></label>';
+  h+='<label>'+T('Nimewo telefòn','Numéro de téléphone')+'<input id="aPhone" type="tel" maxlength="30" autocomplete="tel" value="'+esc(au.phone||'')+'"></label><label>'+T('Modpas (6 karaktè omwen)','Mot de passe (6 caractères min.)')+'<input id="aPw" type="password" maxlength="60" autocomplete="'+(up?'new-password':'current-password')+'" value="'+esc(au.pw||'')+'"></label>';
+  if(CL.netErr)h+='<p style="color:#c0392b;margin:8px 0 0">'+T('Pa gen entènèt. Eseye ankò.','Pas de connexion. Réessayez.')+'</p>';
+  h+='<button class="btn primary" data-act="cmAuth" style="width:100%;margin-top:12px;padding:14px;font-size:16px">'+(up?T('Kreye kont mwen','Créer mon compte'):T('Konekte','Se connecter'))+'</button>';
+  if(!up)h+='<p class="muted" style="font-size:12px;margin:8px 0 0">'+T('Bliye modpas ou? Kontakte Ver-Ma pouss pou yo ede w.','Mot de passe oublié ? Contactez Ver-Ma pouss pour de l’aide.')+'</p>';
+  return h+'</div>';
+}
+function cmAuthSync(){var g=function(i){var e=document.getElementById(i);return e?e.value:null};var a=CL.au=CL.au||{};['aName:name','aPhone:phone','aPw:pw'].forEach(function(x){var k=x.split(':'),v=g(k[0]);if(v!==null)a[k[1]]=v})}
+document.addEventListener('input',function(e){var t=e.target;if(t&&/^a(Name|Phone|Pw)$/.test(t.id))cmAuthSync()});
+A.cmAuthMode=function(el){cmAuthSync();CL.authMode=el.dataset.v;CL.netErr=false;render()};
+A.cmAuth=function(){
+  cmAuthSync();var a=CL.au,up=CL.authMode!=='in',ph=String(a.phone||'').replace(/\D/g,'');
+  if(up&&!String(a.name||'').trim()){alert2(T('Mete non ou.','Indiquez votre nom.'));return}
+  if(ph.length<6){alert2(T('Mete yon nimewo telefòn ki bon.','Indiquez un numéro de téléphone valide.'));return}
+  if(String(a.pw||'').length<6){alert2(T('Modpas la dwe gen 6 karaktè omwen.','Le mot de passe doit avoir 6 caractères minimum.'));return}
+  var b=document.querySelector('[data-act=cmAuth]');if(b)b.disabled=true;
+  fbSign(up?'up':'pw',cmEmail(ph),a.pw).then(function(){
+    cmStart();
+    if(up){var d={name:String(a.name).trim().slice(0,60),phone:String(a.phone).trim().slice(0,30),ts:Date.now(),lastTs:0,seen:0,last:'',lastFrom:''};
+      CL.db.doc('clients/'+CL.id).set(d).then(function(){cSendMsg(CL.id,'o',GREET,'')}).catch(clErr)}
+    CL.au={};
+  },function(e){if(b)b.disabled=false;alert2(cmAuthErr(e))});
+};
+A.cmOut=function(){confirmSheet(T('Dekonekte kont ou?','Se déconnecter ?'),function(){try{localStorage.removeItem('vmpFbC')}catch(e){}location.reload()})};
+var BIP=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;if(CL.cmode)cmSoft()});
+window.addEventListener('appinstalled',function(){BIP=null;if(CL.cmode)cmSoft()});
+function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function cmInstallCard(){
+  if(isStandalone())return '';
+  return '<div class="card" data-notr="1" style="display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#3a1f0f,#6b3a1a);color:#fff;border:0"><span style="font-size:28px">📲</span><div class="grow"><b>'+T('Enstale app Ver-Ma pouss la','Installez l’app Ver-Ma pouss')+'</b><div style="font-size:13px;opacity:.85">'+T('Li louvri tankou yon vrè app, plen ekran.','Elle s’ouvre comme une vraie app, en plein écran.')+'</div></div><button class="btn primary" data-act="cmInstall">'+T('Enstale','Installer')+'</button></div>';
+}
+function A_cmInstall(){
+  if(BIP){BIP.prompt();try{BIP.userChoice.then(function(){BIP=null;cmSoft()})}catch(e){}return}
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var st=ios?T('1. Peze bouton Pataje (kare ak flèch) anba Safari.<br>2. Chwazi « Sou ekran dakèy ».<br>3. Peze « Ajoute ».','1. Touchez le bouton Partager (carré avec flèche) en bas de Safari.<br>2. Choisissez « Sur l’écran d’accueil ».<br>3. Touchez « Ajouter ».'):T('1. Peze menu ⋮ (3 pwen) anwo Chrome.<br>2. Chwazi « Enstale app » oswa « Ajoute sou ekran dakèy ».<br>3. Peze « Enstale ».','1. Touchez le menu ⋮ (3 points) en haut de Chrome.<br>2. Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».<br>3. Touchez « Installer ».');
+  var h=document.getElementById('sheetHost');if(!h)return;
+  h.innerHTML='<div class="overlay" data-act="closeSheet"><div class="sheet" data-notr="1" style="max-height:80vh"><h3 style="margin-top:0">📲 '+T('Enstale app la','Installer l’app')+'</h3><p style="line-height:1.6">'+st+'</p><button class="btn primary" data-act="closeSheet" style="width:100%">OK</button></div></div>';
+}
+A.cmInstall=A_cmInstall;
 function cmItems(){
   var it=CL.catalog&&CL.catalog.items;
-  if(it&&it.length)return it.map(function(p){return {n:p.name,p:num(p.price),w:num(p.wholesale),m:num(p.min)}});
+  if(it&&it.length)return it.map(function(p){return {n:p.name,p:num(p.price),w:num(p.wholesale),m:num(p.min),img:p.img||''}});
   return CL.cmode.it||[];
 }
 function pubPoll(){
@@ -3158,31 +3229,44 @@ function vCmGate(){
 }
 function vClientOnly(){
   var t=CL.cmTab||'ord';
+  if(CL.cmode.fb&&CL.client&&!CL.db)return vCmAuth();
   if(CL.cmode.fb&&CL.db&&CL.client&&CL.meLoaded&&!CL.me)return vCmGate();
   if(t==='ord')return vCmOrder();
   return vCmHead()+cmSeg()+(t==='chat'?vCChat():t==='trk'?vCmTrk():t==='ads'?vCmAds():t==='res'?vCmRes():vCmLive());
 }
 function vCmHead(){return '<div class="welcome" style="min-height:150px"><div><h1 style="font-size:34px">Ver-Ma <span>pouss</span></h1><p>Soin capillaire</p></div></div>'}
+function cmThumb(p){return '<img class="pimg" loading="lazy" alt="" src="'+esc(p.img||'photo.jpg')+'" onerror="this.onerror=null;this.src=\'photo.jpg\'">'}
 function vCmOrder(){
   var c=CL.cmode,hi=new Date().getHours()<12?'Bonjou':'Bonswa';
-  var h='<div class="welcome"><div><small>'+hi+', byenvini nan</small><h1>Ver-Ma <span>pouss</span></h1><p>Soin capillaire · La promesse d’une pousse visible !</p></div></div>'+cmSeg();
-  h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(GREET)+'</div>';
-  h+='<h2 style="margin:16px 0 8px">Pwodwi yo</h2>';
   var IT=cmItems();
   if(!CL.co.name&&CL.me&&CL.me.name)CL.co.name=CL.me.name;
   if(!CL.co.phone&&CL.me&&CL.me.phone)CL.co.phone=CL.me.phone;
-  if(!IT.length)h+='<div class="empty">Pwodwi yo ap vini talè.</div>';
+  var nm=(CL.me&&CL.me.name)?' '+esc(String(CL.me.name).split(/\s+/)[0]):'';
+  var h='<div class="welcome" style="min-height:190px"><div><small data-notr="1">'+hi+nm+', '+T('byenvini nan','bienvenue chez')+'</small><h1>Ver-Ma <span>pouss</span></h1><p>Soin capillaire · '+T('La promesse d’une pousse visible !','La promesse d’une pousse visible !')+'</p></div></div>';
+  if(IT.length)h+='<div class="pstrip" data-notr="1">'+IT.map(function(p,i){return '<button class="pchip" data-act="cmGo" data-i="'+i+'" aria-label="'+esc(p.n)+'">'+cmThumb(p)+'<b>'+esc(p.n)+'</b><span>'+fmt(p.p)+'</span></button>'}).join('')+'</div>';
+  h+=cmInstallCard()+cmSeg();
+  if(CL.sentOk)h+='<div class="card" style="border-color:#2e7d32;background:rgba(46,125,50,.10)" data-notr="1"><b>✓ '+T('Kòmand ou voye!','Commande envoyée !')+'</b><div class="muted" style="font-size:13px">'+T('Nou resevwa l. N ap kontakte w pou konfime ak livrezon. Gade eta li anba nan « Kòmand mwen yo ».','Nous l’avons reçue. Nous vous contactons pour confirmer et livrer. Suivez son état plus bas dans « Mes commandes ».')+'</div></div>';
+  h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(GREET)+'</div>';
+  h+='<h2 style="margin:16px 0 8px">'+T('Katalòg pwodwi','Catalogue produits')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+T('Chwazi kantite a ak bouton + a. Si w pran an gwo, pri a bese otomatikman.','Choisissez la quantité avec le bouton +. En gros, le prix baisse automatiquement.')+'</p>';
+  if(!IT.length)h+='<div class="empty">'+T('Pwodwi yo ap vini talè.','Les produits arrivent bientôt.')+'</div>';
+  h+='<div class="pgrid">';
   IT.forEach(function(p,i){
-    var q=CL.cart[i]||0;
-    h+='<div class="card" style="display:flex;gap:10px;align-items:center"><div class="grow"><b data-notr="1">'+esc(p.n)+'</b>'+(p.w>0?'<div class="muted" style="font-size:13px">An gwo: '+fmt(p.w)+(p.m?' (depi '+p.m+')':'')+'</div>':'')+'<div style="font-weight:700">'+fmt(p.p)+'</div></div><div style="display:flex;align-items:center;gap:6px"><button class="btn sm" data-act="cmQty" data-i="'+i+'" data-d="-1" aria-label="Mwens">−</button><b style="min-width:22px;text-align:center">'+q+'</b><button class="btn sm primary" data-act="cmQty" data-i="'+i+'" data-d="1" aria-label="Plis">+</button></div></div>';
+    var q=CL.cart[i]||0,cur=cmPrice(i,Math.max(q,1));
+    h+='<div class="pcard'+(q>0?' on':'')+'" id="pc'+i+'">'+cmThumb(p)+'<b data-notr="1" class="pn">'+esc(p.n)+'</b><div class="pp" data-notr="1">'+fmt(p.p)+'</div>'+(p.w>0?'<div class="pw" data-notr="1">'+T('An gwo','En gros')+': <b>'+fmt(p.w)+'</b>'+(p.m?' '+T('depi','dès')+' '+p.m:'')+'</div>':'<div class="pw">&nbsp;</div>')+'<div class="pq"><button class="btn sm" data-act="cmQty" data-i="'+i+'" data-d="-1" aria-label="Mwens">−</button><b>'+q+'</b><button class="btn sm primary" data-act="cmQty" data-i="'+i+'" data-d="1" aria-label="Plis">+</button></div>'+(q>0?'<div class="pt" data-notr="1">'+fmt(q*cur)+'</div>':'')+'</div>';
   });
-  var tot=cmTotal();
-  h+='<h2 style="margin:16px 0 8px">Kòmand ou</h2><div class="ccard"><label>Non ou<input id="cmName" maxlength="60" value="'+esc(CL.co.name)+'" autocomplete="name"></label><label>Telefòn<input id="cmPhone" type="tel" maxlength="30" value="'+esc(CL.co.phone)+'" autocomplete="tel"></label><label>Adrès / zòn livrezon<input id="cmZone" maxlength="120" value="'+esc(CL.co.zone)+'"></label><label>Nòt (opsyonèl)<textarea id="cmNote" maxlength="300">'+esc(CL.co.note)+'</textarea></label><div style="display:flex;justify-content:space-between;font-size:18px;margin:10px 0"><b>Total</b><b>'+fmt(tot)+'</b></div><button class="btn" data-act="cmLoc" style="width:100%;margin-bottom:8px">'+(CL.co.loc?'✓ '+T('Kote m voye','Position envoyée'):'📍 '+T('Voye kote m pou livrezon','Envoyer ma position pour la livraison'))+'</button><button class="btn primary" data-act="cmSend" style="width:100%">'+T('Voye kòmand mwen','Envoyer ma commande')+'</button><p class="muted" style="font-size:12px;margin:8px 0 0">'+T('Kòmand lan ale dirèk nan app Ver-Ma pouss. Nou ap kontakte w pou konfime.','La commande arrive directement dans l’app Ver-Ma pouss. Nous vous contactons pour confirmer.')+'</p></div>';
+  h+='</div>';
+  var tot=cmTotal(),cnt=0,lines='';
+  Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0&&cmItems()[+k]){cnt+=q;lines+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:3px 0" data-notr="1"><span>'+q+'× '+esc(cmItems()[+k].n)+'</span><b>'+fmt(q*cmPrice(+k,q))+'</b></div>'}});
+  h+='<h2 id="cmForm" style="margin:18px 0 8px">'+T('Plase kòmand ou','Passer votre commande')+'</h2><div class="ccard">'+(lines?'<div style="margin-bottom:8px">'+lines+'</div>':'<p class="muted" style="margin:0 0 8px">'+T('Poko gen pwodwi nan panye a. Chwazi yo anwo a.','Aucun produit dans le panier. Choisissez-les plus haut.')+'</p>')+'<label>'+T('Non ou','Votre nom')+'<input id="cmName" maxlength="60" value="'+esc(CL.co.name)+'" autocomplete="name"></label><label>'+T('Telefòn','Téléphone')+'<input id="cmPhone" type="tel" maxlength="30" value="'+esc(CL.co.phone)+'" autocomplete="tel"></label><label>'+T('Adrès / zòn livrezon','Adresse / zone de livraison')+'<input id="cmZone" maxlength="120" value="'+esc(CL.co.zone)+'"></label><label>'+T('Nòt (opsyonèl)','Note (facultatif)')+'<textarea id="cmNote" maxlength="300">'+esc(CL.co.note)+'</textarea></label><div style="display:flex;justify-content:space-between;font-size:18px;margin:10px 0"><b>Total</b><b>'+fmt(tot)+'</b></div><div class="bar" style="margin:0"><button class="btn" data-act="cmLoc">'+(CL.co.loc?'✓ '+T('Kote w anrejistre','Position enregistrée'):'📍 '+T('Voye kote m pou livrezon','Envoyer ma position pour la livraison'))+'</button></div><button class="btn primary" data-act="cmSend" style="width:100%;margin-top:10px;padding:14px;font-size:16px">'+T('Voye kòmand mwen','Envoyer ma commande')+'</button><p class="muted" style="font-size:12px;margin:8px 0 0">'+T('Kòmand lan ale dirèk nan app Ver-Ma pouss. Nou ap kontakte w pou konfime.','La commande arrive directement dans l’app Ver-Ma pouss. Nous vous contactons pour confirmer.')+'</p></div>';
   h+=cmMyOrders();
+  if(CL.me)h+='<div class="card" data-notr="1" style="display:flex;align-items:center;gap:10px;margin-top:16px"><div class="grow"><b>'+esc(CL.me.name||'')+'</b><div class="muted" style="font-size:13px">'+esc(CL.me.phone||'')+'</div></div><button class="btn sm" data-act="cmOut">'+T('Dekonekte','Se déconnecter')+'</button></div>';
+  if(cnt>0)h+='<div style="height:78px"></div><div class="cartbar"><div><small>'+cnt+' '+T('atik','articles')+'</small><b>'+fmt(tot)+'</b></div><button class="btn primary" data-act="cmToForm">'+T('Plase kòmand','Commander')+' →</button></div>';
   return h;
 }
+A.cmGo=function(el){var e=document.getElementById('pc'+el.dataset.i);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})};
+A.cmToForm=function(){var e=document.getElementById('cmForm');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};
 function A_cmQty(el){
-  cmSync();var i=el.dataset.i,q=(CL.cart[i]||0)+num(el.dataset.d);CL.cart[i]=Math.max(0,Math.min(99,q));render();
+  cmSync();CL.sentOk=false;var i=el.dataset.i,q=(CL.cart[i]||0)+num(el.dataset.d);CL.cart[i]=Math.max(0,Math.min(99,q));var y=window.scrollY;render();window.scrollTo(0,y);
 }
 function cmSync(){
   var g=function(i){var e=document.getElementById(i);return e?e.value:''};
@@ -3198,7 +3282,7 @@ function A_cmSend(){
   if(CL.co.loc){o.lat=CL.co.loc.lat;o.lng=CL.co.loc.lng}
   var btn=document.querySelector('[data-act=cmSend]');if(btn)btn.disabled=true;
   CL.db.doc('orders/'+CL.id+'/'+id).set(o).then(function(){
-    CL.cart={};CL.co.note='';CL.co.loc=null;alert2(T('Kòmand ou voye! Nou resevwa l, n ap kontakte w.','Commande envoyée ! Nous l’avons reçue et nous vous contactons.'));render();
+    CL.cart={};CL.co.note='';CL.co.loc=null;CL.sentOk=true;render();window.scrollTo(0,0);
   },function(e){if(btn)btn.disabled=false;clErr(e)});
 }
 function A_cmLoc(){
@@ -3315,7 +3399,7 @@ function A_cmTab(el){cmSync();CL.cmTab=el.dataset.v;if(CL.cmTab==='ads')adsSub()
 function trkUrl(t){var d=.008;return 'https://www.openstreetmap.org/export/embed.html?bbox='+(t.lng-d)+','+(t.lat-d)+','+(t.lng+d)+','+(t.lat+d)+'&layer=mapnik&marker='+t.lat+','+t.lng}
 function vCmTrk(){
   var c=CL.cmode,t=CL.trk;
-  if(!c.t)return '<div class="empty">'+T('Pa gen livrezon pou swiv kounye a. Louvri lyen swivi livrè a voye ba ou a.','Aucune livraison à suivre pour le moment. Ouvrez le lien de suivi envoyé par le livreur.')+'</div>';
+  if(!c.t)return cmMyOrders()+'<div class="empty">'+T('Pa gen livrezon pou swiv kounye a. Louvri lyen swivi livrè a voye ba ou a.','Aucune livraison à suivre pour le moment. Ouvrez le lien de suivi envoyé par le livreur.')+'</div>';
   if(!t||!t.on)return '<div class="empty">Livrè a poko kòmanse pataje pozisyon li, oswa livrezon an fini.</div>';
   return '<div class="card" data-notr="1"><b>🚚 '+'Livrè a ap vini'+'</b><div class="muted" id="trkInfo">'+new Date(t.ts).toLocaleTimeString('fr-FR')+'</div></div><iframe id="trkFrame" title="Kat" style="width:100%;height:58vh;border:0;border-radius:16px" src="'+esc(trkUrl(t))+'"></iframe><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+t.lat+','+t.lng+'">Louvri nan Google Maps</a>';
 }
@@ -3382,21 +3466,38 @@ function vCmAds(){
     var m;
     if(a.k==='vid'){
       var u=(CL.vidUrl||{})[a.id];
-      m=u?'<video controls playsinline autoplay src="'+u+'" style="width:100%;border-radius:14px;display:block"></video>':'<button class="btn primary" data-act="cmVid" data-id="'+esc(a.id)+'" style="width:100%">▶ '+T('Wè videyo a','Voir la vidéo')+' ('+((a.sz||0)/1e6).toFixed(1)+' Mo)</button>';
+      m=u?'<video controls playsinline preload="auto" src="'+u+'" style="width:100%;border-radius:14px;display:block;background:#000"></video>':'<button class="btn primary" data-act="cmVid" data-id="'+esc(a.id)+'" style="width:100%"'+((CL.vidBusy||{})[a.id]?' disabled':'')+'>'+((CL.vidBusy||{})[a.id]&&(CL.vidP||{})[a.id]?esc(CL.vidP[a.id]):'▶ '+T('Wè videyo a','Voir la vidéo')+' ('+((a.sz||0)/1e6).toFixed(1)+' Mo)')+'</button>';
     }else m='<img src="'+esc(a.img)+'" alt="Piblisite" style="width:100%;border-radius:14px;display:block" loading="lazy">';
     return '<div class="card" data-notr="1">'+m+(a.cap?'<div style="margin-top:6px">'+esc(a.cap)+'</div>':'')+'</div>';
   }).join('');
 }
+function b64blob(parts,mime){
+  var seg=[];
+  parts.forEach(function(t){
+    var bin=atob(t),u=new Uint8Array(bin.length);
+    for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    seg.push(u);
+  });
+  return new Blob(seg,{type:mime||'video/mp4'});
+}
 function A_cmVid(el){
   var id=el.dataset.id,a=(CL.ads||[]).filter(function(x){return x.id===id})[0];if(!a||!CL.db)return;
-  el.disabled=true;el.textContent=T('Ap chaje...','Chargement...');
-  var parts=[],i=0;
+  if(CL.vidBusy&&CL.vidBusy[id])return;
+  CL.vidBusy=CL.vidBusy||{};CL.vidBusy[id]=true;CL.vidP=CL.vidP||{};
+  var n=+a.n||0,parts=[],i=0;
+  var say=function(t){CL.vidP[id]=t;var b=document.querySelector('[data-act=cmVid][data-id="'+id+'"]');if(b){b.textContent=t}};
+  var fail=function(){CL.vidBusy[id]=false;CL.vidP[id]='';render();alert2(T('Videyo a pa chaje. Verifye entènèt la epi eseye ankò.','La vidéo ne s’est pas chargée. Vérifiez la connexion et réessayez.'))};
+  var b0=document.querySelector('[data-act=cmVid][data-id="'+id+'"]');if(b0)b0.disabled=true;
+  say(T('Ap chaje... 0%','Chargement... 0 %'));
   (function nx(){
-    if(i>=a.n){
-      fetch('data:'+a.mime+';base64,'+parts.join('')).then(function(r){return r.blob()}).then(function(b){CL.vidUrl=CL.vidUrl||{};CL.vidUrl[id]=URL.createObjectURL(b);render()});
+    if(i>=n){
+      try{CL.vidUrl=CL.vidUrl||{};CL.vidUrl[id]=URL.createObjectURL(b64blob(parts,a.mime));CL.vidBusy[id]=false;render()}catch(e){fail()}
       return;
     }
-    CL.db.doc('adc/'+id+'/'+i).get().then(function(s){parts.push((s.data()||{}).d||'');i++;nx()},function(){el.disabled=false;el.textContent=T('Eseye ankò','Réessayer')});
+    CL.db.doc('adc/'+id+'/'+i).get().then(function(sn){
+      var d=(sn.data()||{}).d;if(!d){fail();return}
+      parts.push(d);i++;say(T('Ap chaje... ','Chargement... ')+Math.round(i*100/n)+(UL==='fr'?' %':'%'));nx();
+    },fail);
   })();
 }
 A.adPub=A_adPub;A.adKill=A_adKill;A.cmVid=A_cmVid;
