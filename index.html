@@ -1875,17 +1875,17 @@ function adMixLoad(files){
 var recMr=null,recT0=0,recStream=null;
 function A_adRec(){
   if(AD.recording){try{recMr.stop()}catch(e){}return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert2('Navigatè sa a pa kite w anrejistre vwa. Louvri app la ki enstale a oswa Chrome.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert2(T('Navigatè sa a pa kite w anrejistre vwa. Louvri app la ki enstale a oswa Chrome.','Ce navigateur ne permet pas d’enregistrer la voix. Ouvrez l’app installée ou Chrome.'));return}
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
     recStream=st;var ch=[];
-    try{recMr=new MediaRecorder(st)}catch(e){alert2('Pa ka kòmanse anrejistreman an.');return}
+    try{recMr=new MediaRecorder(st)}catch(e){alert2(T('Pa ka kòmanse anrejistreman an.','Impossible de démarrer l’enregistrement.'));return}
     recMr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
     recMr.onstop=function(){
       st.getTracks().forEach(function(t){t.stop()});AD.recording=false;
       AD.voice=new Blob(ch,{type:recMr.mimeType||'audio/webm'});AD.voiceSec=Math.round((performance.now()-recT0)/1000);render();
     };
     recT0=performance.now();recMr.start();AD.recording=true;render();
-  },function(){alert2('Mikwo a pa otorize. Pèmèt mikwo a nan navigatè a epi eseye ankò.')});
+  },function(){alert2(T('Mikwo a pa otorize. Pèmèt mikwo a nan navigatè a epi eseye ankò.','Micro non autorisé. Autorisez le micro dans le navigateur et réessayez.'))});
 }
 function A_adVoicePlay(){if(!AD.voice)return;var a=new Audio(URL.createObjectURL(AD.voice));a.play().catch(function(){})}
 function adAudioSetup(D,cb){
@@ -1994,7 +1994,7 @@ function A_adShare(){
     var f=new File([b],adFileName(ext),{type:b.type});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:adCaption()}).catch(function(){});return}
   }catch(e){}
-  alert2('Pataje a pa disponib sou aparèy sa a. Peze "Telechaje", epi pataje fichye a.');
+  alert2(T('Pataje a pa disponib sou aparèy sa a. Peze "Telechaje", epi pataje fichye a.','Le partage n’est pas disponible sur cet appareil. Touchez « Télécharger » puis partagez le fichier.'));
 };
 function A_adCopy(){
   var t=adCaption();
@@ -2289,7 +2289,7 @@ var A={
     var p=prod(el.dataset.id),mm=todayStr().slice(5,7)+todayStr().slice(2,4);
     var n=S.lots.filter(function(l){return l.lot.indexOf('VP-'+mm)===0}).length;
     var sug='VP-'+mm+'-'+String.fromCharCode(65+n%26);
-    openSheet('Lò pwodiksyon: '+p.name,'<div class="two"><label>Nimewo lò<input name="lot" required value="'+sug+'"></label><label>Dat<input name="date" type="date" value="'+todayStr()+'"></label></div><label>Kantite fabrike<input name="qty" type="number" inputmode="numeric" required min="1"></label><b style="font-size:14px">Kontwòl kalite anvan vant</b><label class="check"><input type="checkbox" name="qc" value="od"> Odè bon</label><label class="check"><input type="checkbox" name="qc" value="tex"> Teksti bon (pa gen rezidi ni separasyon)</label><label class="check"><input type="checkbox" name="qc" value="bou"> Bouchon byen fèmen</label>',function(fd){
+    openSheet(T('Lò pwodiksyon: ','Lot de production : ')+p.name,'<div class="two"><label>Nimewo lò<input name="lot" required value="'+sug+'"></label><label>Dat<input name="date" type="date" value="'+todayStr()+'"></label></div><label>Kantite fabrike<input name="qty" type="number" inputmode="numeric" required min="1"></label><b style="font-size:14px">Kontwòl kalite anvan vant</b><label class="check"><input type="checkbox" name="qc" value="od"> Odè bon</label><label class="check"><input type="checkbox" name="qc" value="tex"> Teksti bon (pa gen rezidi ni separasyon)</label><label class="check"><input type="checkbox" name="qc" value="bou"> Bouchon byen fèmen</label>',function(fd){
       var q=num(fd.get('qty'));S.lots.push({id:uid(),date:fd.get('date'),pid:p.id,lot:String(fd.get('lot')).trim(),qty:q,qc:fd.getAll('qc')});p.stock=num(p.stock)+q;save()
     },'Anrejistre');
   },
@@ -2436,7 +2436,7 @@ A.optimize=function(){
 };
 A.editLoc=function(el){
   var o=ordr(el.dataset.id);
-  openSheet('Kote livrezon: '+o.client,'<label>Lyen Google Maps, kowòdone oswa adrès<textarea name="addr" placeholder="egz. https://maps.google.com/?q=18.5392,-72.3350  oswa  18.5392, -72.3350  oswa  Rue ... Delmas 33">'+esc(o.mlink||o.addr||'')+'</textarea></label><p class="muted" style="margin:0">Si kliyan an voye yon lyen kote, kopye lyen an epi kole l la. Kowòdone yo ap parèt sou kat la.</p>',function(fd){
+  openSheet(T('Kote livrezon: ','Lieu de livraison : ')+o.client,'<label>Lyen Google Maps, kowòdone oswa adrès<textarea name="addr" placeholder="egz. https://maps.google.com/?q=18.5392,-72.3350  oswa  18.5392, -72.3350  oswa  Rue ... Delmas 33">'+esc(o.mlink||o.addr||'')+'</textarea></label><p class="muted" style="margin:0">Si kliyan an voye yon lyen kote, kopye lyen an epi kole l la. Kowòdone yo ap parèt sou kat la.</p>',function(fd){
     var L=parseLoc(fd.get('addr'));o.addr=L.addr;o.lat=L.lat;o.lng=L.lng;o.mlink=L.mlink;save();
   });
 };
@@ -2448,7 +2448,7 @@ A.delivMsg=function(el){
 };
 A.gAyiti=function(){gFly(HAITI.lng,HAITI.lat,4)};
 A.gStops=function(){gCenterStops()};
-A.gMe=function(){if(!ui.me){alert2('Peze "Pozisyon mwen" anvan, pou app la konnen kote w ye.');return}gFly(ui.me.lng,ui.me.lat,10)};
+A.gMe=function(){if(!ui.me){alert2(T('Peze "Pozisyon mwen" anvan, pou app la konnen kote w ye.','Touchez d’abord « Ma position » pour que l’app sache où vous êtes.'));return}gFly(ui.me.lng,ui.me.lat,10)};
 A.gIn=function(){GL.k=Math.min(60,GL.k*1.5);drawGlobe()};
 A.gOut=function(){GL.k=Math.max(.8,GL.k/1.5);drawGlobe()};
 A.gAuto=function(el){GL.auto=!GL.auto;el.setAttribute('aria-pressed',GL.auto);el.textContent=GL.auto?'Sispann vire':'Vire poukont li';if(GL.auto)gLoop()};
@@ -2508,7 +2508,7 @@ A.avVoice=function(el){
 function locApply(o,raw){
   var L=parseLoc(raw);
   if(L.lat==null&&!L.mlink&&!String(raw||'').trim()){alert2('Kole lyen oswa kowòdone kliyan an voye a anvan.');return false}
-  if(L.lat==null&&!L.mlink){alert2('Mwen pa jwenn kowòdone nan tèks sa a. Kole lyen Google Maps la, oswa kowòdone tankou 18.5392, -72.3350.');return false}
+  if(L.lat==null&&!L.mlink){alert2(T('Mwen pa jwenn kowòdone nan tèks sa a. Kole lyen Google Maps la, oswa kowòdone tankou 18.5392, -72.3350.','Je ne trouve pas de coordonnées dans ce texte. Collez le lien Google Maps ou des coordonnées comme 18.5392, -72.3350.'));return false}
   o.addr=L.addr;o.lat=L.lat;o.lng=L.lng;o.mlink=L.mlink;
   if(L.lat!=null){o.locAt=Date.now();o.trail=(o.trail||[]).concat([{t:o.locAt,lat:L.lat,lng:L.lng}]).slice(-10)}
   save();
@@ -2520,7 +2520,7 @@ A.locPaste=function(el){
   var o=ordr(el.dataset.id),i=document.getElementById('lp_'+el.dataset.id);
   try{
     navigator.clipboard.readText().then(function(t){if(i)i.value=t;if(o)locApply(o,t)},function(){if(i)i.focus();alert2('Telefòn lan pa kite app la li klavye a. Kenbe dwèt ou sou bwat la epi chwazi "Kole", answit peze "Mete".')});
-  }catch(e){if(i)i.focus();alert2('Kenbe dwèt ou sou bwat la epi chwazi "Kole", answit peze "Mete".')}
+  }catch(e){if(i)i.focus();alert2(T('Kenbe dwèt ou sou bwat la epi chwazi "Kole", answit peze "Mete".','Appuyez longuement sur la zone, choisissez « Coller », puis touchez « Mettre ».'))}
 };
 A.locClear=function(el){var o=ordr(el.dataset.id);if(!o)return;o.lat=null;o.lng=null;o.mlink='';o.addr='';o.locAt=null;save()};
 A.locView=function(el){var o=ordr(el.dataset.id);if(!o||!hasGeo(o))return;A.openHaiti();hmFly(o.lat,o.lng,14);hmInfo(o.client+' · '+(o.zone||'San zòn'),navLinks(o).g)};
@@ -2549,9 +2549,9 @@ function cloudTab(){if(ui.tab==='mes'&&ui.mtab!=='live')return true;if(ui.tab===
 function clUnread(){return CL.clients.filter(function(c){return c.lastFrom==='c'&&(c.lastTs||0)>(c.seen||0)}).length}
 function clErr(e){
   var c=e&&e.code;
-  if(c==='invalid_argument')alert2('Ou poko gen dwa pou ekri. Mande Ver-Ma pouss pou ba w aksè "Contributor" nan lyen an.');
-  else if(c==='quota_exceeded')alert2('Memwa a plen. Di Ver-Ma pouss.');
-  else alert2('Pa ka voye kounye a. Tcheke entènèt ou epi eseye ankò.');
+  if(c==='invalid_argument')alert2(T('Ou poko gen dwa pou ekri. Mande Ver-Ma pouss pou ba w aksè "Contributor" nan lyen an.','Vous n’avez pas encore le droit d’écrire. Demandez l’accès à Ver-Ma pouss.'));
+  else if(c==='quota_exceeded')alert2(T('Memwa a plen. Di Ver-Ma pouss.','Mémoire pleine. Dites Ver-Ma pouss.'));
+  else alert2(T('Pa ka voye kounye a. Tcheke entènèt ou epi eseye ankò.','Envoi impossible. Vérifiez internet et réessayez.'));
 }
 function clImg(file,cb,max,q){
   var fr=new FileReader();
@@ -2709,7 +2709,7 @@ function profForm(){
   return '<label>Non ou<input name="name" required maxlength="60" value="'+esc(CL.me&&CL.me.name||'')+'"></label><label>Nimewo telefòn (opsyonèl)<input name="phone" type="tel" maxlength="30" value="'+esc(CL.me&&CL.me.phone||'')+'"></label>';
 }
 function profSave(fd){
-  if(!CL.db||!CL.id){alert2('Ou dwe konekte sou Claude pou kreye kont ou.');return false}
+  if(!CL.db||!CL.id){alert2(T('Ou dwe konekte sou Claude pou kreye kont ou.','Vous devez être connecté pour créer votre compte.'));return false}
   var d={name:String(fd.get('name')).trim().slice(0,60),phone:String(fd.get('phone')||'').trim().slice(0,30)};
   if(!d.name)return false;
   var ref=CL.db.doc('clients/'+CL.id);
@@ -2774,21 +2774,21 @@ function vCRev(){
 function A_rSend(){
   if(!CL.db||!CL.id||!CL.me)return;
   var t=document.getElementById('rTxt'),text=t?t.value.trim():'';
-  if(!text&&!CL.rimg){alert2('Ekri yon kòmantè oswa mete yon foto.');return}
+  if(!text&&!CL.rimg){alert2(T('Ekri yon kòmantè oswa mete yon foto.','Écrivez un commentaire ou ajoutez une photo.'));return}
   var mine=CL.reviews.filter(function(r){return r.id===CL.id})[0],ref=CL.db.doc('reviews/'+CL.id);
   var d={name:CL.me.name||'Kliyan',stars:CL.stars,text:text.slice(0,1000),ts:Date.now()};
   if(CL.rimg)d.img=CL.rimg;
   var p=mine?ref.update(d):ref.set(Object.assign({img:'',hidden:false,reply:''},d));
-  p.then(function(){CL.rimg='';CL.rInit=false;alert2('Mèsi pou kòmantè ou! 🙏')},clErr);
+  p.then(function(){CL.rimg='';CL.rInit=false;alert2(T('Mèsi pou kòmantè ou! 🙏','Merci pour votre commentaire ! 🙏'))},clErr);
 }
-function A_rDel(){confirmSheet('Retire kòmantè ou?',function(){CL.db.doc('reviews/'+CL.id).delete().then(function(){CL.rDraft='';CL.rimg='';CL.rInit=false;CL.stars=5},clErr)})}
+function A_rDel(){confirmSheet(T('Retire kòmantè ou?','Retirer votre commentaire ?'),function(){CL.db.doc('reviews/'+CL.id).delete().then(function(){CL.rDraft='';CL.rimg='';CL.rInit=false;CL.stars=5},clErr)})}
 function A_cStar(el){CL.stars=num(el.dataset.v);var t=document.getElementById('rTxt');if(t)CL.rDraft=t.value;render()}
 function A_rReply(el){
   var id=el.dataset.id,r=CL.reviews.filter(function(x){return x.id===id})[0];if(!r)return;
-  openSheet('Reponn '+(r.name||'kliyan'),'<label>Repons ou<textarea name="t" maxlength="500">'+esc(r.reply||'')+'</textarea></label>',function(fd){CL.db.doc('reviews/'+id).update({reply:String(fd.get('t')).trim()}).catch(clErr)},'Voye');
+  openSheet(T('Reponn ','Répondre à ')+(r.name||T('kliyan','client')),'<label>Repons ou<textarea name="t" maxlength="500">'+esc(r.reply||'')+'</textarea></label>',function(fd){CL.db.doc('reviews/'+id).update({reply:String(fd.get('t')).trim()}).catch(clErr)},'Voye');
 }
 function A_rHide(el){var r=CL.reviews.filter(function(x){return x.id===el.dataset.id})[0];if(r)CL.db.doc('reviews/'+r.id).update({hidden:!r.hidden}).catch(clErr)}
-function A_rKill(el){var id=el.dataset.id;confirmSheet('Efase kòmantè sa a?',function(){CL.db.doc('reviews/'+id).delete().catch(clErr)})}
+function A_rKill(el){var id=el.dataset.id;confirmSheet(T('Efase kòmantè sa a?','Supprimer ce commentaire ?'),function(){CL.db.doc('reviews/'+id).delete().catch(clErr)})}
 function vCAcc(){
   var h='<h2>Kont mwen</h2>';
   if(!CL.db||!CL.id)return h+'<div class="empty">Kont la mande pou ou konekte sou Claude.</div>';
@@ -2808,7 +2808,7 @@ function shareNow(text,url){
 }
 A.shareNative=function(){shareNow(shareText(),'')};
 A.liveAnnNow=function(){if(LN.cur&&LN.cur.link){A_liveAnn({dataset:{id:'__cur'}})}};
-function A_shareCopy(){try{navigator.clipboard.writeText(shareUrl()).then(function(){alert2('Lyen an kopye.')},function(){alert2('Kopye lyen an:',shareUrl())})}catch(e){alert2('Kopye lyen an:',shareUrl())}}
+function A_shareCopy(){try{navigator.clipboard.writeText(shareUrl()).then(function(){alert2('Lyen an kopye.')},function(){alert2(T('Kopye lyen an:','Copiez le lien :'),shareUrl())})}catch(e){alert2(T('Kopye lyen an:','Copiez le lien :'),shareUrl())}}
 /* ----- owner side ----- */
 function T(h,f){return UL==='fr'?f:h}
 function FP(n,w){return n+' '+w+(n>1?'s':'')}
@@ -2863,7 +2863,7 @@ function A_ownerSend(){
   cSendMsg(id,'o',text,img).catch(clErr);
   if(t)t.value='';var pv=document.getElementById('cImgPrev');if(pv)pv.innerHTML='';
 }
-function A_shopNow(){CL.lastShop='';shopPush(true);alert2('Pri yo pibliye pou kliyan yo.')}
+function A_shopNow(){CL.lastShop='';shopPush(true);alert2(T('Pri yo pibliye pou kliyan yo.','Prix publiés pour les clients.'))}
 document.addEventListener('change',function(e){
   var t=e.target;if(!t||!t.dataset||!t.dataset.cfile||!t.files||!t.files[0])return;
   var k=t.dataset.cfile;
@@ -2904,11 +2904,11 @@ function catHtml(){
   h+='<a class="w big" href="'+wl('Bonjou Ver-Ma pouss, mwen gen yon kesyon.')+'">💬 Ekri nou sou WhatsApp</a><p style="text-align:center;color:#6c5a47;font-size:13px">Ver-Ma pouss · Ayiti</p></main></body></html>';
   return h;
 }
-function A_waSave(){var i=document.getElementById('setWa');if(!i)return;S.settings.wa=i.value.trim();save();alert2('Nimewo WhatsApp sove.')}
-function A_catSend(){if(!shopItems().length){alert2('Mete pri nan tab Pri anvan.');return}window.open('https://wa.me/?text='+encodeURIComponent(catText()),'_blank')}
-function A_catCopy(){var t=catText();try{navigator.clipboard.writeText(t).then(function(){alert2('Lis pri a kopye. Kole l nan WhatsApp.')},function(){alert2('Kopye tèks la:',t)})}catch(e){alert2('Kopye tèks la:',t)}}
+function A_waSave(){var i=document.getElementById('setWa');if(!i)return;S.settings.wa=i.value.trim();save();alert2(T('Nimewo WhatsApp sove.','Numéro enregistré.'))}
+function A_catSend(){if(!shopItems().length){alert2(T('Mete pri nan tab Pri anvan.','Mettez d’abord les prix dans l’onglet Prix.'));return}window.open('https://wa.me/?text='+encodeURIComponent(catText()),'_blank')}
+function A_catCopy(){var t=catText();try{navigator.clipboard.writeText(t).then(function(){alert2(T('Lis pri a kopye. Kole l nan WhatsApp.','Liste de prix copiée.'))},function(){alert2(T('Kopye tèks la:','Copiez le texte :'),t)})}catch(e){alert2(T('Kopye tèks la:','Copiez le texte :'),t)}}
 function A_catDl(){
-  if(!waFull()){alert2('Mete nimewo WhatsApp ou anvan, epi peze "Sove".');return}
+  if(!waFull()){alert2(T('Mete nimewo WhatsApp ou anvan, epi peze "Sove".','Entrez d’abord votre numéro, puis touchez « Sauvegarder ».'));return}
   var b=new Blob([catHtml()],{type:'text/html'}),name='index.html';
   var plain=function(){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)};
   try{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(function(d){if(d&&d.save)d.save({filename:name,data:b}).catch(function(){plain()});else plain()},plain);return}}catch(e){}
@@ -3272,7 +3272,7 @@ function vCmOrder(){
   if(!CL.co.phone&&CL.me&&CL.me.phone)CL.co.phone=CL.me.phone;
   var nm=(CL.me&&CL.me.name)?' '+esc(String(CL.me.name).split(/\s+/)[0]):'';
   var h='<div class="welcome" style="min-height:190px"><div><small data-notr="1">'+(new Date().getHours()<12?T('Bonjou','Bonjour'):T('Bonswa','Bonsoir'))+nm+', '+T('byenvini nan','bienvenue chez')+'</small><h1>Ver-Ma <span>pouss</span></h1><p>'+T('Swen cheve','Soin capillaire')+' · '+T('Pwomès yon kwasans ki vizib !','La promesse d’une pousse visible !')+'</p></div></div>';
-  if(IT.length)h+='<div class="pstrip" data-notr="1">'+IT.map(function(p,i){return '<button class="pchip" data-act="cmGo" data-i="'+i+'" aria-label="'+esc(p.n)+'">'+cmThumb(p)+'<b>'+esc(p.n)+'</b><span>'+fmt(p.p)+'</span></button>'}).join('')+'</div>';
+  if(IT.length)h+='<div class="pstrip" data-notr="1">'+IT.map(function(p,i){return '<button class="pchip" data-act="cmGo" data-i="'+i+'" aria-label="'+esc(NW(p.n))+'">'+cmThumb(p)+'<b>'+esc(NW(p.n))+'</b><span>'+fmt(p.p)+'</span></button>'}).join('')+'</div>';
   h+=cmInstallCard()+cmSeg();
   if(CL.sentOk)h+='<div class="card" style="border-color:#2e7d32;background:rgba(46,125,50,.10)" data-notr="1"><b>✓ '+T('Kòmand ou voye!','Commande envoyée !')+'</b><div class="muted" style="font-size:13px">'+T('Nou resevwa l. N ap kontakte w pou konfime ak livrezon. Gade eta li anba nan « Kòmand mwen yo ».','Nous l’avons reçue. Nous vous contactons pour confirmer et livrer. Suivez son état plus bas dans « Mes commandes ».')+'</div></div>';
   h+='<div class="card" data-notr="1" style="margin-top:12px;white-space:pre-line">'+esc(greetText())+'</div>';
@@ -3281,11 +3281,11 @@ function vCmOrder(){
   h+='<div class="pgrid">';
   IT.forEach(function(p,i){
     var q=CL.cart[i]||0,cur=cmPrice(i,Math.max(q,1));
-    h+='<div class="pcard'+(q>0?' on':'')+'" id="pc'+i+'">'+cmThumb(p)+'<b data-notr="1" class="pn">'+esc(p.n)+'</b><div class="pp" data-notr="1">'+fmt(p.p)+'</div>'+(p.w>0?'<div class="pw" data-notr="1">'+T('An gwo','En gros')+': <b>'+fmt(p.w)+'</b>'+(p.m?' '+T('depi','dès')+' '+p.m:'')+'</div>':'<div class="pw">&nbsp;</div>')+'<div class="pq"><button class="btn sm" data-act="cmQty" data-i="'+i+'" data-d="-1" aria-label="Mwens">−</button><b>'+q+'</b><button class="btn sm primary" data-act="cmQty" data-i="'+i+'" data-d="1" aria-label="Plis">+</button></div>'+(q>0?'<div class="pt" data-notr="1">'+fmt(q*cur)+'</div>':'')+'</div>';
+    h+='<div class="pcard'+(q>0?' on':'')+'" id="pc'+i+'">'+cmThumb(p)+'<b data-notr="1" class="pn">'+esc(NW(p.n))+'</b><div class="pp" data-notr="1">'+fmt(p.p)+'</div>'+(p.w>0?'<div class="pw" data-notr="1">'+T('An gwo','En gros')+': <b>'+fmt(p.w)+'</b>'+(p.m?' '+T('depi','dès')+' '+p.m:'')+'</div>':'<div class="pw">&nbsp;</div>')+'<div class="pq"><button class="btn sm" data-act="cmQty" data-i="'+i+'" data-d="-1" aria-label="Mwens">−</button><b>'+q+'</b><button class="btn sm primary" data-act="cmQty" data-i="'+i+'" data-d="1" aria-label="Plis">+</button></div>'+(q>0?'<div class="pt" data-notr="1">'+fmt(q*cur)+'</div>':'')+'</div>';
   });
   h+='</div>';
   var tot=cmTotal(),cnt=0,lines='';
-  Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0&&cmItems()[+k]){cnt+=q;lines+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:3px 0" data-notr="1"><span>'+q+'× '+esc(cmItems()[+k].n)+'</span><b>'+fmt(q*cmPrice(+k,q))+'</b></div>'}});
+  Object.keys(CL.cart).forEach(function(k){var q=CL.cart[k];if(q>0&&cmItems()[+k]){cnt+=q;lines+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:3px 0" data-notr="1"><span>'+q+'× '+esc(NW(cmItems()[+k].n))+'</span><b>'+fmt(q*cmPrice(+k,q))+'</b></div>'}});
   h+='<h2 id="cmForm" style="margin:18px 0 8px">'+T('Plase kòmand ou','Passer votre commande')+'</h2><div class="ccard">'+(lines?'<div style="margin-bottom:8px">'+lines+'</div>':'<p class="muted" style="margin:0 0 8px">'+T('Poko gen pwodwi nan panye a. Chwazi yo anwo a.','Aucun produit dans le panier. Choisissez-les plus haut.')+'</p>')+'<label>'+T('Non ou','Votre nom')+'<input id="cmName" maxlength="60" value="'+esc(CL.co.name)+'" autocomplete="name"></label><label>'+T('Telefòn','Téléphone')+'<input id="cmPhone" type="tel" maxlength="30" value="'+esc(CL.co.phone)+'" autocomplete="tel"></label><label>'+T('Adrès / zòn livrezon','Adresse / zone de livraison')+'<input id="cmZone" maxlength="120" value="'+esc(CL.co.zone)+'"></label><label>'+T('Nòt (opsyonèl)','Note (facultatif)')+'<textarea id="cmNote" maxlength="300">'+esc(CL.co.note)+'</textarea></label><div style="display:flex;justify-content:space-between;font-size:18px;margin:10px 0"><b>Total</b><b>'+fmt(tot)+'</b></div><div class="bar" style="margin:0"><button class="btn" data-act="cmLoc">'+(CL.co.loc?'✓ '+T('Kote w anrejistre','Position enregistrée'):'📍 '+T('Voye kote m pou livrezon','Envoyer ma position pour la livraison'))+'</button></div><button class="btn primary" data-act="cmSend" style="width:100%;margin-top:10px;padding:14px;font-size:16px">'+T('Voye kòmand mwen','Envoyer ma commande')+'</button></div>';
   h+=cmMyOrders();
   if(CL.me)h+='<div class="card" data-notr="1" style="display:flex;align-items:center;gap:10px;margin-top:16px"><div class="grow"><b>'+esc(CL.me.name||'')+'</b><div class="muted" style="font-size:13px">'+esc(CL.me.phone||'')+'</div></div><button class="btn sm" data-act="cmOut">'+T('Dekonekte','Se déconnecter')+'</button></div>';
@@ -3764,14 +3764,23 @@ function buildPh(){
   });
   PH_RE=new RegExp(parts.join('|'),'gu');
 }
+var NWM={lwil:'huile',pomad:'pommade',cheve:'cheveux',kokoye:'coco',womari:'romarin',fenigrèk:'fenugrec',ibiskis:'hibiscus',flakon:'flacon',boutèy:'bouteille',bwat:'boîte',kwasans:'croissance',nwa:'noir'};
+var NWR=new RegExp('(?<![\\p{L}\\p{N}])('+Object.keys(NWM).join('|')+')(?![\\p{L}\\p{N}])','giu');
+var NWH={huile:'lwil',huiles:'lwil',pommade:'pomad',pommades:'pomad',cheveux:'cheve',coco:'kokoye',romarin:'womari',fenugrec:'fenigrèk',hibiscus:'ibiskis',flacon:'flakon',bouteille:'boutèy','boîte':'bwat',croissance:'kwasans',noir:'nwa'};
+var NWR2=new RegExp('(?<![\\p{L}\\p{N}])('+Object.keys(NWH).join('|')+')(?![\\p{L}\\p{N}])','giu');
+function NW(t){
+  if(!t)return t;
+  var fr=UL==='fr',M=fr?NWM:NWH;
+  return String(t).replace(fr?NWR:NWR2,function(w){var r=M[w.toLowerCase()];return w===w.toUpperCase()&&w.length>1?r.toUpperCase():(w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r)});
+}
 function tr(t){
   if(UL!=='fr'||!t)return t;
   var m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];
   if(!core)return t;
-  if(EXF.hasOwnProperty(core))return m[1]+EXF[core]+m[3];
+  if(EXF.hasOwnProperty(core))return m[1]+NW(EXF[core])+m[3];
   if(!PH_RE)buildPh();
   var out=core.replace(PH_RE,function(x){return PH_MAP[x]});
-  return m[1]+out+m[3];
+  return m[1]+NW(out)+m[3];
 }
 var TRN=new WeakMap(),TRA=new WeakMap(),TR_ATTR=['placeholder','aria-label','title','alt'];
 function trSkip(n,isAttr){
@@ -3785,11 +3794,13 @@ function trSkip(n,isAttr){
 }
 function trText(n){
   var d=n.data,rec=TRN.get(n);
-  if(UL==='fr'){
-    if(rec&&d===rec.t)return;
-    if(trSkip(n))return;
-    var o=tr(d);if(o!==d){TRN.set(n,{o:d,t:o});n.data=o}
-  }else if(rec&&d===rec.t){n.data=rec.o;TRN.delete(n)}
+  if(rec&&d===rec.t){
+    if(rec.l===UL)return;
+    n.data=rec.o;TRN.delete(n);d=n.data;
+  }
+  if(trSkip(n))return;
+  var o=UL==='fr'?tr(d):NW(d);
+  if(o!==d){TRN.set(n,{o:d,t:o,l:UL});n.data=o}
 }
 function trEl(e){
   if(e.nodeType!==1||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;
